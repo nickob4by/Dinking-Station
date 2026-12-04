@@ -4744,20 +4744,21 @@ export default function AdminPage() {
 
             {/* SUB-VIEW 1: POS REGISTER */}
             {storeSubTab === 'pos' && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
                 {/* Product Catalog & Selector (8 Columns) */}
                 <div className="lg:col-span-7 xl:col-span-8 space-y-4">
                   {/* Category Filter Chips & Search */}
                   <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
-                    <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+                    <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                       {['ALL', 'DRINKS', 'BALLS_GEAR', 'RENTALS', 'SNACKS'].map((cat) => (
                         <button
                           key={cat}
+                          type="button"
                           onClick={() => setPosCategoryFilter(cat)}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                          className={`h-9 px-3.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
                             posCategoryFilter === cat
-                              ? 'bg-lime-500 text-slate-950 shadow-sm'
-                              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:border-slate-300'
+                              ? 'bg-[#0d253f] dark:bg-[var(--brand-gold)] text-[#f7f4ec] dark:text-[#0d253f]'
+                              : 'bg-[var(--bg-surface)] text-[var(--ink-secondary)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)]'
                           }`}
                         >
                           {cat === 'ALL' ? 'All Items' : cat.replace('_', ' & ')}
@@ -4765,20 +4766,20 @@ export default function AdminPage() {
                       ))}
                     </div>
 
-                    <div className="relative min-w-[180px]">
-                      <Search className="w-3.5 h-3.5 absolute left-3 top-3 text-slate-400" />
+                    <div className="relative min-w-[200px]">
+                      <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-muted)]" />
                       <input
                         type="text"
                         placeholder="Search product..."
                         value={posSearchQuery}
                         onChange={(e) => setPosSearchQuery(e.target.value)}
-                        className="w-full pl-8 pr-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-lime-500"
+                        className="w-full h-9 pl-8 pr-3 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--brand-teal)]"
                       />
                     </div>
                   </div>
 
-                  {/* Product Cards Grid */}
-                  <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3 tabular-nums">
+                  {/* Clean Product Cards Grid (No one-sided rainbow stripes or protruding badges) */}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 tabular-nums">
                     {products
                       .filter((p) => p.isActive === 1)
                       .filter((p) => posCategoryFilter === 'ALL' || p.category === posCategoryFilter)
@@ -4786,135 +4787,154 @@ export default function AdminPage() {
                       .map((product) => {
                         const inCart = cart.find((it) => it.product.id === product.id);
                         const isOutOfStock = product.stock <= 0;
-                        const categoryAccent =
-                          product.category === 'DRINKS'
-                            ? 'border-l-sky-500'
-                            : product.category === 'SNACKS'
-                            ? 'border-l-amber-500'
-                            : product.category === 'RENTALS'
-                            ? 'border-l-violet-500'
-                            : 'border-l-emerald-500';
 
                         return (
-                          <div
+                          <button
                             key={product.id}
+                            type="button"
+                            disabled={isOutOfStock}
                             onClick={() => !isOutOfStock && addToCart(product)}
-                            className={`p-3 sm:p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-l-[3px] ${categoryAccent} transition-colors cursor-pointer flex flex-col justify-between relative group ${
+                            className={`text-left p-3.5 rounded-xl border transition-colors flex flex-col justify-between min-h-[126px] group ${
                               isOutOfStock
-                                ? 'opacity-50 cursor-not-allowed border-slate-200 dark:border-slate-800'
+                                ? 'opacity-50 cursor-not-allowed bg-[var(--bg-surface)] border-[var(--border-hairline)]'
                                 : inCart
-                                ? 'border-lime-600 dark:border-lime-500 ring-1 ring-lime-500/30'
-                                : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                                ? 'bg-[var(--brand-teal-soft)]/50 border-[var(--brand-teal)] cursor-pointer'
+                                : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] hover:border-[var(--brand-teal)] cursor-pointer'
                             }`}
                           >
-                            {inCart && (
-                              <span className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-lime-500 text-slate-950 font-bold text-xs flex items-center justify-center shadow-sm">
-                                {inCart.quantity}
-                              </span>
-                            )}
-
                             <div>
-                              <div className="flex items-center justify-between gap-1 mb-1.5">
-                                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate capitalize">
+                              <div className="flex items-center justify-between gap-1.5 mb-2">
+                                <span className="text-[11px] font-semibold text-[var(--ink-muted)] truncate capitalize">
                                   {product.category.toLowerCase().replace('_', ' & ')}
                                 </span>
-                                <span className={`text-[11px] font-semibold ${
-                                  product.stock <= 0
-                                    ? 'text-rose-700 dark:text-rose-400'
-                                    : product.stock <= product.lowStockThreshold
-                                    ? 'text-amber-700 dark:text-amber-400'
-                                    : 'text-slate-500 dark:text-slate-400'
-                                }`}>
-                                  {product.stock <= 0 ? 'Out' : `${product.stock} left`}
-                                </span>
+                                {inCart ? (
+                                  <span className="px-2 py-0.5 rounded-full bg-[var(--brand-gold)] text-[#0d253f] font-extrabold text-[11px] leading-none flex-shrink-0">
+                                    ×{inCart.quantity}
+                                  </span>
+                                ) : (
+                                  <span
+                                    className={`text-[11px] font-semibold flex-shrink-0 ${
+                                      product.stock <= 0
+                                        ? 'text-rose-700 dark:text-rose-400'
+                                        : product.stock <= product.lowStockThreshold
+                                        ? 'text-amber-700 dark:text-amber-400'
+                                        : 'text-[var(--ink-muted)]'
+                                    }`}
+                                  >
+                                    {product.stock <= 0 ? 'Out' : `${product.stock} left`}
+                                  </span>
+                                )}
                               </div>
 
-                              <h4 className="text-xs sm:text-sm font-semibold text-slate-950 dark:text-white line-clamp-2 leading-snug">
+                              <h4 className="text-xs sm:text-sm font-bold text-[var(--ink-primary)] line-clamp-2 leading-snug">
                                 {product.name}
                               </h4>
                             </div>
 
-                            <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                              <span className={`text-sm sm:text-base font-bold ${
-                                Number(product.price) === 0
-                                  ? 'text-amber-700 dark:text-amber-400'
-                                  : 'text-slate-950 dark:text-white'
-                              }`}>
+                            <div className="mt-3 pt-2.5 border-t border-[var(--border-hairline)]/80 flex items-center justify-between">
+                              <span
+                                className={`font-display text-xl font-extrabold leading-none ${
+                                  Number(product.price) === 0
+                                    ? 'text-amber-700 dark:text-amber-400'
+                                    : 'text-[var(--ink-primary)]'
+                                }`}
+                              >
                                 ₱{product.price}
-                                {Number(product.price) === 0 && (
-                                  <span className="ml-1 text-[10px] font-medium">(No price)</span>
-                                )}
                               </span>
-                              <span className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 group-hover:bg-lime-500 group-hover:text-slate-950 transition-colors">
-                                <Plus className="w-3.5 h-3.5" />
+                              <span
+                                className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${
+                                  inCart
+                                    ? 'bg-[var(--brand-teal)] text-white'
+                                    : 'bg-[var(--bg-canvas)] text-[var(--ink-secondary)] group-hover:bg-[var(--brand-gold)] group-hover:text-[#0d253f]'
+                                }`}
+                              >
+                                <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                               </span>
                             </div>
-                          </div>
+                          </button>
                         );
                       })}
                   </div>
                 </div>
 
-                {/* POS Register Cart & Checkout Sidebar (4 Columns - Sticky full-height dock) */}
-                <div className="lg:col-span-5 xl:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between self-start lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
-                  <div>
-                    <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800 mb-4">
-                      <div className="flex items-center gap-2">
-                        <ShoppingCart className="w-4 h-4 text-lime-600 dark:text-lime-400" />
-                        <h4 className="font-bold text-sm text-slate-950 dark:text-white">Current Order</h4>
-                      </div>
+                {/* Receipt-Style POS Checkout Dock (Single inner scroll zone — zero double scrollbars) */}
+                <div className="lg:col-span-5 xl:col-span-4 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl shadow-[0_12px_32px_-18px_rgba(13,37,63,0.18)] flex flex-col overflow-hidden lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] tabular-nums">
+                  {/* Pinned Header */}
+                  <div className="flex-shrink-0 px-4 sm:px-5 py-3.5 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <ShoppingCart className="w-4 h-4 text-[var(--brand-teal)]" />
+                      <h3 className="font-display text-xl font-extrabold uppercase tracking-tight text-[var(--ink-primary)] leading-none">
+                        Current Order
+                      </h3>
                       {cart.length > 0 && (
-                        <button
-                          onClick={clearCart}
-                          className="text-[11px] font-semibold text-rose-500 hover:underline cursor-pointer"
-                        >
-                          Clear Cart
-                        </button>
+                        <span className="px-2 py-0.5 rounded-full bg-[var(--bg-subtle)] text-[11px] font-bold text-[var(--ink-secondary)]">
+                          {cart.reduce((s, it) => s + it.quantity, 0)}
+                        </span>
                       )}
                     </div>
+                    {cart.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={clearCart}
+                        className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
 
-                    {/* Cart Items List */}
-                    {cart.length === 0 ? (
-                      <div className="py-12 text-center text-slate-400">
-                        <ShoppingBag className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-700 mb-2" />
-                        <p className="text-xs font-semibold">Order cart is empty</p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">Click products on the left to add items</p>
-                      </div>
-                    ) : (
-                      <div className="space-y-2.5 max-h-[30vh] overflow-y-auto pr-1 scrollbar-thin">
+                  {/* Single Scrollable Receipt Items List */}
+                  {cart.length === 0 ? (
+                    <div className="py-14 px-5 text-center space-y-1.5">
+                      <ShoppingBag className="w-9 h-9 mx-auto text-[var(--border-strong)] mb-1" />
+                      <p className="text-sm font-semibold text-[var(--ink-primary)]">Order cart is empty</p>
+                      <p className="text-xs text-[var(--ink-muted)]">Tap any item on the left to start a sale.</p>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 divide-y divide-[var(--border-hairline)] custom-scrollbar">
                         {cart.map(({ product, quantity }) => (
-                          <div
-                            key={product.id}
-                            className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between gap-2"
-                          >
+                          <div key={product.id} className="py-2.5 flex items-center justify-between gap-2.5">
                             <div className="min-w-0 flex-1">
-                              <h5 className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                              <p className="text-xs font-bold text-[var(--ink-primary)] truncate leading-snug">
                                 {product.name}
-                              </h5>
-                              <span className="text-[11px] font-mono text-lime-600 dark:text-lime-400 font-semibold">
-                                ₱{product.price} each
+                              </p>
+                              <span className="text-[11px] text-[var(--ink-muted)]">
+                                ₱{product.price.toLocaleString()} each
                               </span>
                             </div>
 
-                            <div className="flex items-center gap-1.5 flex-shrink-0">
+                            <div className="flex items-center gap-1 flex-shrink-0">
                               <button
+                                type="button"
                                 onClick={() => updateCartQuantity(product.id, -1)}
-                                className="w-6 h-6 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 flex items-center justify-center text-slate-700 dark:text-slate-200 cursor-pointer"
+                                aria-label={`Decrease ${product.name}`}
+                                className="w-6 h-6 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] flex items-center justify-center text-[var(--ink-primary)] cursor-pointer"
                               >
                                 <Minus className="w-3 h-3" />
                               </button>
-                              <span className="w-6 text-center text-xs font-bold text-slate-900 dark:text-white">
+                              <span className="w-6 text-center text-xs font-bold text-[var(--ink-primary)]">
                                 {quantity}
                               </span>
                               <button
+                                type="button"
                                 onClick={() => updateCartQuantity(product.id, 1)}
-                                className="w-6 h-6 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 flex items-center justify-center text-slate-700 dark:text-slate-200 cursor-pointer"
+                                aria-label={`Increase ${product.name}`}
+                                className="w-6 h-6 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] flex items-center justify-center text-[var(--ink-primary)] cursor-pointer"
                               >
                                 <Plus className="w-3 h-3" />
                               </button>
+                            </div>
+
+                            <div className="flex items-center gap-1.5 flex-shrink-0 min-w-[66px] justify-end">
+                              <span className="text-xs font-bold text-[var(--ink-primary)]">
+                                ₱{(product.price * quantity).toLocaleString()}
+                              </span>
                               <button
+                                type="button"
                                 onClick={() => removeFromCart(product.id)}
-                                className="p-1 text-slate-400 hover:text-rose-500 cursor-pointer"
+                                aria-label={`Remove ${product.name}`}
+                                className="p-1 text-[var(--ink-muted)] hover:text-rose-600 cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -4922,125 +4942,140 @@ export default function AdminPage() {
                           </div>
                         ))}
                       </div>
-                    )}
-                  </div>
 
-                  {/* Checkout Summary Form */}
-                  {cart.length > 0 && (
-                    <form onSubmit={handlePosCheckout} className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3.5">
-                      {/* Total Amount Due */}
-                      <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 flex items-center justify-between">
-                        <span className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Total Due</span>
-                        <span className="text-xl font-black text-lime-600 dark:text-lime-400 font-mono">
-                          ₱{cartTotal.toLocaleString()}
-                        </span>
-                      </div>
+                      {/* Pinned Checkout Footer */}
+                      <form
+                        onSubmit={handlePosCheckout}
+                        className="flex-shrink-0 px-4 sm:px-5 py-4 bg-[var(--bg-canvas)] border-t border-[var(--border-hairline)] space-y-3"
+                      >
+                        {/* Executive Total Due */}
+                        <div className="flex items-baseline justify-between">
+                          <span className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+                            Total Due
+                          </span>
+                          <span className="font-display text-3xl font-extrabold text-[var(--ink-primary)] leading-none">
+                            ₱{cartTotal.toLocaleString()}
+                          </span>
+                        </div>
 
-                      {/* Payment Method Selector */}
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
-                          Payment Method
-                        </label>
-                        <div className="grid grid-cols-2 gap-2">
+                        {/* Brand-Matched Segmented Payment Switch */}
+                        <div className="grid grid-cols-2 p-1 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] gap-1">
                           <button
                             type="button"
                             onClick={() => setPosPaymentMethod('CASH')}
-                            className={`py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                            className={`h-9 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
                               posPaymentMethod === 'CASH'
-                                ? 'bg-emerald-500 text-slate-950 border-emerald-500 shadow-sm'
-                                : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'
+                                ? 'bg-[#0d253f] dark:bg-[var(--brand-gold)] text-[#f7f4ec] dark:text-[#0d253f]'
+                                : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                             }`}
                           >
-                            Cash Register
+                            <Banknote className="w-3.5 h-3.5" />
+                            <span>Cash</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => setPosPaymentMethod('GCASH')}
-                            className={`py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                            className={`h-9 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
                               posPaymentMethod === 'GCASH'
-                                ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                                : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'
+                                ? 'bg-[var(--brand-teal)] text-white'
+                                : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                             }`}
                           >
-                            GCash QR
+                            <QrCode className="w-3.5 h-3.5" />
+                            <span>GCash</span>
                           </button>
                         </div>
-                      </div>
 
-                      {/* Cash Breakdown (Tendered & Change) */}
-                      {posPaymentMethod === 'CASH' && (
-                        <div className="space-y-2 p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/60">
-                          <div>
-                            <label className="block text-[10px] font-bold text-emerald-800 dark:text-emerald-300 uppercase">
-                              Cash Received (₱)
+                        {/* Cash Input + 1-Tap Quick-Cash Chips */}
+                        {posPaymentMethod === 'CASH' ? (
+                          <div className="p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] space-y-2.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <label className="text-[11px] font-bold text-[var(--ink-secondary)]">
+                                Cash Received (₱)
+                              </label>
+                              <div className="flex items-center gap-1">
+                                {[
+                                  { label: 'Exact', val: cartTotal },
+                                  { label: '₱500', val: 500 },
+                                  { label: '₱1,000', val: 1000 }
+                                ]
+                                  .filter((chip) => chip.val >= cartTotal)
+                                  .map((chip) => (
+                                    <button
+                                      key={chip.label}
+                                      type="button"
+                                      onClick={() => setPosCashTendered(String(chip.val))}
+                                      className="px-2 py-0.5 rounded-md bg-[var(--bg-canvas)] hover:bg-[var(--brand-teal-soft)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] text-[11px] font-semibold text-[var(--ink-primary)] cursor-pointer transition-colors"
+                                    >
+                                      {chip.label}
+                                    </button>
+                                  ))}
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2.5">
+                              <input
+                                type="number"
+                                required
+                                min={cartTotal}
+                                placeholder={`Min ₱${cartTotal}`}
+                                value={posCashTendered}
+                                onChange={(e) => setPosCashTendered(e.target.value)}
+                                className="flex-1 h-9 px-3 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] focus:border-[var(--brand-teal)] rounded-lg text-sm font-bold text-[var(--ink-primary)] focus:outline-none"
+                              />
+                              <div className="text-right flex-shrink-0">
+                                <span className="text-[10px] font-semibold uppercase text-[var(--ink-muted)] block leading-none">
+                                  Change
+                                </span>
+                                <span className="font-display text-xl font-extrabold text-[var(--brand-teal)] leading-tight">
+                                  ₱{changeDue.toLocaleString()}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] space-y-1.5">
+                            <label className="block text-[11px] font-bold text-[var(--ink-secondary)]">
+                              GCash Reference # <span className="font-normal text-[var(--ink-muted)]">(Optional)</span>
                             </label>
                             <input
-                              type="number"
-                              required
-                              min={cartTotal}
-                              placeholder={`Min ₱${cartTotal}`}
-                              value={posCashTendered}
-                              onChange={(e) => setPosCashTendered(e.target.value)}
-                              className="w-full mt-1 px-3 py-2 bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 rounded-lg text-xs font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                              type="text"
+                              placeholder="e.g. 90248271049"
+                              value={posGcashRef}
+                              onChange={(e) => setPosGcashRef(e.target.value)}
+                              className="w-full h-9 px-3 bg-[var(--bg-canvas)] border border-[var(--border-hairline)] focus:border-[var(--brand-teal)] rounded-lg text-xs font-semibold text-[var(--ink-primary)] focus:outline-none"
                             />
                           </div>
+                        )}
 
-                          <div className="flex justify-between items-center pt-1 text-xs font-semibold text-emerald-900 dark:text-emerald-200">
-                            <span>Change Due:</span>
-                            <span className="font-mono font-black text-sm text-emerald-600 dark:text-emerald-400">
-                              ₱{changeDue.toLocaleString()}
-                            </span>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* GCash Reference */}
-                      {posPaymentMethod === 'GCASH' && (
-                        <div className="p-3 rounded-xl bg-blue-50/60 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800/60">
-                          <label className="block text-[10px] font-bold text-blue-800 dark:text-blue-300 uppercase mb-1">
-                            GCash Transaction Ref #
-                          </label>
-                          <input
-                            type="text"
-                            placeholder="e.g. 90248271049"
-                            value={posGcashRef}
-                            onChange={(e) => setPosGcashRef(e.target.value)}
-                            className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-blue-300 dark:border-blue-700 rounded-lg text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
-                          />
-                        </div>
-                      )}
-
-                      {/* Optional Link to Court Booking */}
-                      <div>
-                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-                          Link to Active Court Booking (Optional)
-                        </label>
+                        {/* Compact Optional Booking Tag */}
                         <select
                           value={posSelectedBookingId}
                           onChange={(e) => setPosSelectedBookingId(e.target.value)}
-                          className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none"
+                          aria-label="Link to active court booking"
+                          className="w-full h-9 px-3 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl text-xs text-[var(--ink-secondary)] focus:outline-none focus:border-[var(--brand-teal)]"
                         >
-                          <option value="">No Court Tag (Walk-in Customer)</option>
+                          <option value="">Walk-in Customer (No Court Tag)</option>
                           {bookings
                             .filter((b) => b.bookingDate === todayStr && b.bookingStatus === 'CONFIRMED')
                             .map((b) => (
                               <option key={b.id} value={b.id}>
-                                {b.bookingCode} - {b.clientName} ({b.courtName})
+                                {b.bookingCode} · {b.clientName} ({b.courtName})
                               </option>
                             ))}
                         </select>
-                      </div>
 
-                      {/* Complete Checkout Button */}
-                      <button
-                        type="submit"
-                        disabled={posCheckoutLoading}
-                        className="w-full py-3.5 rounded-2xl bg-lime-500 hover:bg-lime-400 text-slate-950 font-black text-xs sm:text-sm shadow-xl shadow-lime-500/25 transition-all cursor-pointer flex items-center justify-center gap-2"
-                      >
-                        <CheckCircle className="w-4 h-4 stroke-[3]" />
-                        <span>{posCheckoutLoading ? 'Processing Sale...' : `Charge ₱${cartTotal.toLocaleString()}`}</span>
-                      </button>
-                    </form>
+                        {/* Primary Gold Charge Button */}
+                        <button
+                          type="submit"
+                          disabled={posCheckoutLoading}
+                          className="w-full h-12 rounded-xl bg-[var(--brand-gold)] hover:bg-[var(--brand-gold-hover)] disabled:opacity-60 text-[#0d253f] font-bold text-sm transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-[0_10px_24px_-10px_rgba(230,176,30,0.6)]"
+                        >
+                          <CheckCircle className="w-4 h-4 stroke-[2.5]" />
+                          <span>{posCheckoutLoading ? 'Processing Sale...' : `Charge ₱${cartTotal.toLocaleString()}`}</span>
+                        </button>
+                      </form>
+                    </>
                   )}
                 </div>
               </div>
