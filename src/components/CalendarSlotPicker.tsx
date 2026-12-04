@@ -176,7 +176,7 @@ export default function CalendarSlotPicker({
 
   const openPlaySettings = useMemo(
     () => ({
-      openPlayEnabled: openPlayEnabled !== undefined ? openPlayEnabled : 1,
+      openPlayEnabled: openPlayEnabled ?? 0,
       openPlayStartTime: openPlayStartTime || '06:00',
       openPlayEndTime: openPlayEndTime || '11:00',
       openPlayPrice: openPlayPrice !== undefined ? openPlayPrice : 130,

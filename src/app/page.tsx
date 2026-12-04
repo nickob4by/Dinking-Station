@@ -240,7 +240,7 @@ export default function HomePage() {
                   <ArrowDown className="w-4 h-4 stroke-[2.5] flex-shrink-0" />
                 </a>
 
-                {openPlaySettings.openPlayEnabled !== 0 && (
+                {openPlaySettings.openPlayEnabled === 1 && (
                   <a
                     href="#booking-rail"
                     className="h-12 sm:h-13 px-6 rounded-xl bg-[var(--bg-surface)]/95 hover:bg-[var(--bg-surface)] text-[var(--ink-primary)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] font-semibold text-sm sm:text-base transition-colors flex items-center justify-center gap-2 shadow-xs"
