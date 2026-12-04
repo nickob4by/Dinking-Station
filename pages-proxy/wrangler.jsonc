@@ -1,0 +1,11 @@
+{
+  "name": "dinkingstation",
+  "compatibility_date": "2025-05-05",
+  "pages_build_output_dir": "./public",
+  "services": [
+    {
+      "binding": "APP",
+      "service": "dinkingstation"
+    }
+  ]
+}
