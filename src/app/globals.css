@@ -1,0 +1,203 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  /* Heritage Athletic Club — Light-first surfaces */
+  --bg-canvas: #f7f4ec;
+  --bg-surface: #fffdf8;
+  --bg-subtle: #efeae0;
+  --border-hairline: #dfd8c8;
+  --border-strong: #c8bfa9;
+
+  /* Ink ramp (WCAG AA+ on #F7F4EC & #FFFDF8) */
+  --ink-primary: #0d253f;
+  --ink-secondary: #314b63;
+  --ink-muted: #576d82;
+
+  /* Brand tokens derived directly from the Dinking Station emblem */
+  --brand-navy: #0d253f;
+  --brand-navy-deep: #08182b;
+  --brand-teal: #256475;
+  --brand-teal-soft: #e2f0f3;
+  --brand-gold: #e6b01e;
+  --brand-gold-hover: #d49e10;
+  --brand-gold-soft: #fcf2d4;
+}
+
+.dark {
+  /* Floodlit Night Court — Dark mode */
+  --bg-canvas: #081523;
+  --bg-surface: #0f2236;
+  --bg-subtle: #152d45;
+  --border-hairline: #1f3b57;
+  --border-strong: #2d5173;
+
+  --ink-primary: #f5f1e6;
+  --ink-secondary: #c5d3df;
+  --ink-muted: #8ea5b8;
+
+  --brand-navy: #f5f1e6;
+  --brand-navy-deep: #060f1a;
+  --brand-teal: #57b1c4;
+  --brand-teal-soft: #133245;
+  --brand-gold: #f2c138;
+  --brand-gold-hover: #f7ce59;
+  --brand-gold-soft: #2e2612;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  caret-color: var(--brand-teal);
+  transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  overflow-x: clip;
+}
+
+::selection {
+  background-color: var(--brand-gold);
+  color: #0d253f;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-teal);
+  outline-offset: 2px;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom slim scrollbars matched to the club palette */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--brand-teal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ==========================================================================
+   Unified Heritage Athletic Admin Theme (.admin-ds-theme)
+   Eliminates cold white/slate drift across all tabs, tables, cards & modals,
+   and locks typography strictly to Barlow Condensed (headings) + Plus Jakarta Sans (UI/tables).
+   ========================================================================== */
+.admin-ds-theme {
+  /* Brand accents (Gold & Teal) */
+  --color-lime-300: #f6d56f;
+  --color-lime-400: #f2c138;
+  --color-lime-500: #e6b01e;
+  --color-lime-600: #b9870c;
+  --color-lime-700: #256475;
+  --color-lime-800: #1b4d5c;
+  --color-lime-900: #0d253f;
+
+  /* Unified Warm-Ivory & Linen Surface + Deep-Navy Ink Ramp (Light Mode) */
+  --color-white: #fffdf8;
+  --color-slate-50: #f7f4ec;
+  --color-slate-100: #efeae0;
+  --color-slate-200: #dfd8c8;
+  --color-slate-300: #c8bfa9;
+  --color-slate-400: #708599;
+  --color-slate-500: #576d82;
+  --color-slate-600: #314b63;
+  --color-slate-700: #1e3a54;
+  --color-slate-800: #152d45;
+  --color-slate-900: #0f2236;
+  --color-slate-950: #0d253f;
+}
+
+.dark .admin-ds-theme {
+  /* Keep crisp white text/overlays in Dark Mode, unify slate ramp to Floodlit Navy */
+  --color-white: #f5f1e6;
+  --color-slate-50: #081523;
+  --color-slate-100: #152d45;
+  --color-slate-200: #264766;
+  --color-slate-300: #c5d3df;
+  --color-slate-400: #8ea5b8;
+  --color-slate-500: #7b93a8;
+  --color-slate-600: #2d5173;
+  --color-slate-700: #23415e;
+  --color-slate-800: #152d45;
+  --color-slate-900: #0f2236;
+  --color-slate-950: #081523;
+}
+
+/* 2-Font Lock: Replace stray system monospace with crisp tabular Plus Jakarta Sans */
+.admin-ds-theme .font-mono {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+/* Complementary Display Headings across every tab (Dashboard, Bookings, Proofs, Store, Settings) */
+.admin-ds-theme main h2,
+.admin-ds-theme main h3 {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+/* Uniform Table Surface, Header & Row Polish across all 4 Admin tables */
+.admin-ds-theme table {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  background-color: var(--bg-surface);
+}
+
+.admin-ds-theme table thead {
+  background-color: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.admin-ds-theme table thead th {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.admin-ds-theme table tbody tr {
+  border-color: var(--border-hairline);
+  transition: background-color 140ms ease;
+}
+
+.admin-ds-theme table tbody tr:hover {
+  background-color: var(--bg-canvas);
+}
