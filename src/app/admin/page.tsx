@@ -200,6 +200,7 @@ export default function AdminPage() {
   const [proofFilter, setProofFilter] = useState<'ALL' | 'PENDING' | 'PAID' | 'CANCELLED'>('PENDING');
   const [bookingsViewMode, setBookingsViewMode] = useState<'timeline' | 'list'>('list');
   const [timelineDate, setTimelineDate] = useState<string>('');
+  const [showEarlierTimelineHours, setShowEarlierTimelineHours] = useState<boolean>(false);
 
   // Scroll-immune horizontal gliding folder-tab refs & geometry (prevents sticky-header Y-axis jump)
   const desktopTabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -3968,44 +3969,57 @@ export default function AdminPage() {
         {/* TAB 1: BOOKINGS */}
         {activeTab === 'bookings' && (
           <div className="space-y-4">
-            {/* Category Filter Tabs + Timeline/List View Toggle */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
-              <div className="flex flex-wrap items-center gap-2">
+            {/* Top Bar: List Category Filters (List mode only) + Timeline/List Switcher + Quick Add */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pb-1">
+              {bookingsViewMode === 'list' ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setBookingTypeFilter('ALL')}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      bookingTypeFilter === 'ALL'
+                        ? 'bg-lime-500 text-slate-950 shadow-sm'
+                        : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800'
+                    }`}
+                  >
+                    All Bookings ({bookings.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBookingTypeFilter('STANDARD')}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      bookingTypeFilter === 'STANDARD'
+                        ? 'bg-lime-500 text-slate-950 shadow-sm'
+                        : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800'
+                    }`}
+                  >
+                    Regular Hourly Courts ({bookings.filter((b) => b.bookingType !== 'OPEN_PLAY').length})
+                  </button>
+                  {(settingsOpenPlayEnabled || bookings.some((b) => b.bookingType === 'OPEN_PLAY')) && (
+                    <button
+                      type="button"
+                      onClick={() => setBookingTypeFilter('OPEN_PLAY')}
+                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                        bookingTypeFilter === 'OPEN_PLAY'
+                          ? 'bg-lime-500 text-slate-950 shadow-sm'
+                          : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800'
+                      }`}
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>Morning Open Play Passes ({bookings.filter((b) => b.bookingType === 'OPEN_PLAY').length})</span>
+                    </button>
+                  )}
+                </div>
+              ) : (
                 <button
                   type="button"
-                  onClick={() => setBookingTypeFilter('ALL')}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    bookingTypeFilter === 'ALL'
-                      ? 'bg-lime-500 text-slate-950 shadow-sm'
-                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800'
-                  }`}
+                  onClick={openAddBookingModal}
+                  className="h-9 px-4 rounded-xl bg-[var(--brand-gold)] hover:bg-[var(--brand-gold-hover)] text-[#0d253f] text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
                 >
-                  All Bookings ({bookings.length})
+                  <Plus className="w-4 h-4 stroke-[2.5]" />
+                  <span>Add Booking</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setBookingTypeFilter('STANDARD')}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    bookingTypeFilter === 'STANDARD'
-                      ? 'bg-lime-500 text-slate-950 shadow-sm'
-                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800'
-                  }`}
-                >
-                  Regular Hourly Courts ({bookings.filter((b) => b.bookingType !== 'OPEN_PLAY').length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setBookingTypeFilter('OPEN_PLAY')}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                    bookingTypeFilter === 'OPEN_PLAY'
-                      ? 'bg-lime-500 text-slate-950 shadow-sm'
-                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800'
-                  }`}
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Morning Open Play Passes ({bookings.filter((b) => b.bookingType === 'OPEN_PLAY').length})</span>
-                </button>
-              </div>
+              )}
 
               {/* View Mode Switcher: Timeline vs List */}
               <div className="inline-flex items-center p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
@@ -4036,15 +4050,15 @@ export default function AdminPage() {
               </div>
             </div>
 
-            {/* COURT-BY-TIME DAY TIMELINE VIEW */}
+            {/* COURT-BY-TIME DAY TIMELINE VIEW (Merged rowSpan blocks, NOW badge, collapsible earlier hours) */}
             {bookingsViewMode === 'timeline' && (() => {
               const activeDate = timelineDate || todayStr || new Date().toISOString().slice(0, 10);
               const openH = parseInt((settings?.courtOpenTime || '06:00').split(':')[0], 10) || 6;
               const closeRaw = settings?.courtCloseTime || '23:00';
               const closeH = closeRaw === '24:00' ? 24 : (parseInt(closeRaw.split(':')[0], 10) || 23);
-              const hours: string[] = [];
+              const allHours: string[] = [];
               for (let h = openH; h < closeH; h++) {
-                hours.push(`${String(h).padStart(2, '0')}:00`);
+                allHours.push(`${String(h).padStart(2, '0')}:00`);
               }
 
               const shiftTimelineDay = (delta: number) => {
@@ -4054,77 +4068,140 @@ export default function AdminPage() {
                 setTimelineDate(
                   `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`
                 );
+                setShowEarlierTimelineHours(false);
               };
 
               const dayBookings = bookings.filter(
                 (b) => b.bookingDate === activeDate && b.bookingStatus !== 'CANCELLED' && b.bookingType !== 'OPEN_PLAY'
               );
+              const totalBookedHours = dayBookings.reduce((sum, b) => sum + (Number(b.durationHours) || 1), 0);
+              const pendingCount = dayBookings.filter((b) => b.paymentStatus !== 'PAID').length;
 
               const openPlayStartH = parseInt((settingsOpenPlayStartTime || settings?.openPlayStartTime || '06:00').split(':')[0], 10);
               const openPlayEndH = parseInt((settingsOpenPlayEndTime || settings?.openPlayEndTime || '11:00').split(':')[0], 10);
+              const nowHour = new Date().getHours();
+              const isTodayTimeline = Boolean(todayStr) && activeDate === todayStr;
+
+              const earlierHours = isTodayTimeline
+                ? allHours.filter((s) => parseInt(s.split(':')[0], 10) < nowHour)
+                : [];
+              const visibleHours =
+                isTodayTimeline && !showEarlierTimelineHours && earlierHours.length > 0
+                  ? allHours.filter((s) => parseInt(s.split(':')[0], 10) >= nowHour)
+                  : allHours;
 
               return (
                 <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl overflow-hidden shadow-xs">
-                  {/* Timeline Header */}
-                  <div className="p-4 sm:px-5 border-b border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-xl bg-[var(--brand-teal-soft)] text-[var(--brand-teal)] flex items-center justify-center flex-shrink-0">
+                  {/* Timeline Header + Live Day Stats + Color Legend */}
+                  <div className="p-4 sm:px-5 border-b border-[var(--border-hairline)] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div className="flex items-start gap-2.5">
+                      <div className="w-9 h-9 rounded-xl bg-[var(--brand-teal-soft)] text-[var(--brand-teal)] flex items-center justify-center flex-shrink-0 mt-0.5">
                         <CalendarRange className="w-4 h-4" />
                       </div>
                       <div>
                         <h3 className="font-display text-xl font-extrabold uppercase tracking-tight text-[var(--ink-primary)] leading-none">
                           Court Schedule Timeline
                         </h3>
-                        <p className="text-xs text-[var(--ink-muted)] mt-0.5">
-                          {formatAdminDate(activeDate)} · Click any open slot to create a walk-in booking.
-                        </p>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-[var(--ink-muted)] tabular-nums">
+                          <span className="font-semibold text-[var(--ink-secondary)]">{formatAdminDate(activeDate)}</span>
+                          <span>·</span>
+                          <span>
+                            {dayBookings.length} booking{dayBookings.length === 1 ? '' : 's'} ({totalBookedHours} hr{totalBookedHours === 1 ? '' : 's'})
+                          </span>
+                          {pendingCount > 0 && (
+                            <span className="font-bold text-amber-700 dark:text-amber-400">
+                              · {pendingCount} unpaid
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => shiftTimelineDay(-1)}
-                        aria-label="Previous day"
-                        className="w-8 h-8 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] flex items-center justify-center text-[var(--ink-primary)] cursor-pointer transition-colors"
-                      >
-                        <ChevronLeft className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setTimelineDate(todayStr || '')}
-                        className="h-8 px-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] text-xs font-bold text-[var(--ink-primary)] cursor-pointer transition-colors"
-                      >
-                        Today
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => shiftTimelineDay(1)}
-                        aria-label="Next day"
-                        className="w-8 h-8 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] flex items-center justify-center text-[var(--ink-primary)] cursor-pointer transition-colors"
-                      >
-                        <ChevronRight className="w-4 h-4" />
-                      </button>
-                      <input
-                        type="date"
-                        value={activeDate}
-                        onChange={(e) => setTimelineDate(e.target.value)}
-                        aria-label="Select timeline date"
-                        className="h-8 px-2.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-xs font-semibold text-[var(--ink-primary)] [color-scheme:light] dark:[color-scheme:dark]"
-                      />
+                    <div className="flex flex-wrap items-center gap-3">
+                      {/* Compact Color Legend */}
+                      <div className="hidden sm:flex items-center gap-3 text-[11px] font-semibold text-[var(--ink-secondary)] pr-2 border-r border-[var(--border-hairline)]">
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="w-2.5 h-2.5 rounded-full bg-[var(--brand-teal)]" />
+                          Paid
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
+                          Pending
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => shiftTimelineDay(-1)}
+                          aria-label="Previous day"
+                          className="w-8 h-8 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] flex items-center justify-center text-[var(--ink-primary)] cursor-pointer transition-colors"
+                        >
+                          <ChevronLeft className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setTimelineDate(todayStr || '');
+                            setShowEarlierTimelineHours(false);
+                          }}
+                          className="h-8 px-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] text-xs font-bold text-[var(--ink-primary)] cursor-pointer transition-colors"
+                        >
+                          Today
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => shiftTimelineDay(1)}
+                          aria-label="Next day"
+                          className="w-8 h-8 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] flex items-center justify-center text-[var(--ink-primary)] cursor-pointer transition-colors"
+                        >
+                          <ChevronRight className="w-4 h-4" />
+                        </button>
+                        <input
+                          type="date"
+                          value={activeDate}
+                          onChange={(e) => {
+                            setTimelineDate(e.target.value);
+                            setShowEarlierTimelineHours(false);
+                          }}
+                          aria-label="Select timeline date"
+                          className="h-8 px-2.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-xs font-semibold text-[var(--ink-primary)] [color-scheme:light] dark:[color-scheme:dark]"
+                        />
+                      </div>
                     </div>
                   </div>
 
+                  {/* Collapsible Earlier Hours Banner (Today only) */}
+                  {isTodayTimeline && earlierHours.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowEarlierTimelineHours((prev) => !prev)}
+                      className="w-full px-4 py-2 bg-[var(--bg-canvas)]/70 hover:bg-[var(--bg-subtle)]/70 border-b border-[var(--border-hairline)] text-xs font-semibold text-[var(--ink-secondary)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      {showEarlierTimelineHours ? (
+                        <>
+                          <ChevronUp className="w-3.5 h-3.5" />
+                          <span>Hide {earlierHours.length} earlier passed hours ({formatTime12h(earlierHours[0])} – {formatTime12h(earlierHours[earlierHours.length - 1])})</span>
+                        </>
+                      ) : (
+                        <>
+                          <ChevronDown className="w-3.5 h-3.5" />
+                          <span>Show {earlierHours.length} earlier passed hours ({formatTime12h(earlierHours[0])} – {formatTime12h(earlierHours[earlierHours.length - 1])})</span>
+                        </>
+                      )}
+                    </button>
+                  )}
+
                   {/* Timeline Grid */}
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse min-w-[600px]">
+                    <table className="w-full text-left border-collapse min-w-[600px] table-fixed">
                       <thead>
                         <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/80 text-xs">
-                          <th className="py-2.5 px-4 w-28 font-bold text-[var(--ink-muted)] uppercase tracking-wider">
+                          <th className="py-2.5 px-4 w-32 font-bold text-[var(--ink-muted)] uppercase tracking-wider">
                             Time
                           </th>
                           {courts.map((c) => (
-                            <th key={c.id} className="py-2.5 px-3 font-bold text-[var(--ink-primary)]">
+                            <th key={c.id} className="py-2.5 px-3 font-bold text-[var(--ink-primary)] border-l border-[var(--border-hairline)]/60">
                               <div className="flex items-center justify-between gap-2">
                                 <span>{c.name}</span>
                                 {c.isActive === 0 && (
@@ -4138,19 +4215,39 @@ export default function AdminPage() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[var(--border-hairline)]/70 text-xs">
-                        {hours.map((slot) => {
+                        {visibleHours.map((slot, rowIdx) => {
                           const slotH = parseInt(slot.split(':')[0], 10);
                           const nextSlot = slotH === 23 ? '24:00' : `${String(slotH + 1).padStart(2, '0')}:00`;
                           const inOpenPlay = settingsOpenPlayEnabled && slotH >= openPlayStartH && slotH < openPlayEndH;
-                          const nowHour = new Date().getHours();
+                          const isCurrentHour = isTodayTimeline && slotH === nowHour;
                           const isPassedSlot =
                             Boolean(todayStr) &&
                             (activeDate < todayStr || (activeDate === todayStr && slotH < nowHour));
+                          const firstVisibleH = parseInt(visibleHours[0].split(':')[0], 10);
+                          const lastVisibleEndH = parseInt(visibleHours[visibleHours.length - 1].split(':')[0], 10) + 1;
 
                           return (
-                            <tr key={slot} className="hover:bg-[var(--bg-canvas)]/40 transition-colors">
-                              <td className={`py-2 px-4 font-bold tabular-nums whitespace-nowrap align-middle ${isPassedSlot ? 'text-[var(--ink-muted)] line-through opacity-70' : 'text-[var(--ink-secondary)]'}`}>
-                                {formatTime12h(slot)}
+                            <tr
+                              key={slot}
+                              className={isCurrentHour ? 'bg-[var(--brand-teal-soft)]/25' : ''}
+                            >
+                              <td
+                                className={`py-2.5 px-4 font-bold tabular-nums whitespace-nowrap align-middle ${
+                                  isCurrentHour
+                                    ? 'text-[var(--brand-teal)]'
+                                    : isPassedSlot
+                                    ? 'text-[var(--ink-muted)] line-through opacity-70'
+                                    : 'text-[var(--ink-secondary)]'
+                                }`}
+                              >
+                                <div className="flex items-center gap-1.5">
+                                  <span>{formatTime12h(slot)}</span>
+                                  {isCurrentHour && (
+                                    <span className="px-1.5 py-0.5 rounded-md bg-[var(--brand-teal)] text-white text-[9px] font-extrabold uppercase tracking-wider leading-none">
+                                      Now
+                                    </span>
+                                  )}
+                                </div>
                               </td>
                               {courts.map((court) => {
                                 const booking = dayBookings.find((b) => {
@@ -4161,39 +4258,86 @@ export default function AdminPage() {
                                 });
 
                                 if (booking) {
+                                  const bStart = parseInt((booking.startTime || '0').split(':')[0], 10);
+                                  const bEnd = booking.endTime === '24:00' ? 24 : parseInt((booking.endTime || '0').split(':')[0], 10);
+                                  const effectiveStart = Math.max(bStart, firstVisibleH);
+                                  const effectiveEnd = Math.min(bEnd, lastVisibleEndH);
+
+                                  // Skip continuation rows covered by rowSpan from the booking's start row
+                                  if (slotH > effectiveStart) {
+                                    return null;
+                                  }
+
+                                  const spanRows = Math.max(1, effectiveEnd - effectiveStart);
+                                  const durationHrs = Math.max(1, bEnd - bStart);
                                   const isPaid = booking.paymentStatus === 'PAID';
+
                                   return (
-                                    <td key={court.id} className="py-1.5 px-3 align-middle">
-                                      <button
-                                        type="button"
+                                    <td
+                                      key={court.id}
+                                      rowSpan={spanRows}
+                                      className="p-1.5 align-stretch border-l border-[var(--border-hairline)]/60"
+                                    >
+                                      <div
                                         onClick={() => {
                                           setSearchQuery(booking.bookingCode);
                                           setBookingsViewMode('list');
                                         }}
-                                        className={`w-full text-left px-3 py-2 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                                        role="button"
+                                        tabIndex={0}
+                                        onKeyDown={(e) => {
+                                          if (e.key === 'Enter' || e.key === ' ') {
+                                            e.preventDefault();
+                                            setSearchQuery(booking.bookingCode);
+                                            setBookingsViewMode('list');
+                                          }
+                                        }}
+                                        className={`h-full min-h-[54px] px-3.5 py-2.5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between gap-1.5 ${
                                           isPaid
                                             ? 'bg-[var(--brand-teal-soft)] border-[var(--brand-teal)]/50 hover:border-[var(--brand-teal)] text-[var(--ink-primary)]'
-                                            : 'bg-amber-50 dark:bg-amber-950/35 border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-200'
+                                            : 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700 hover:border-amber-500 text-amber-950 dark:text-amber-100'
                                         }`}
                                       >
-                                        <div className="min-w-0">
-                                          <span className="font-bold block truncate">{booking.clientName}</span>
-                                          <span className="text-[11px] opacity-80 tabular-nums">
-                                            {booking.bookingCode} · {booking.paymentMethod} · {isPaid ? 'Paid' : 'Pending'}
+                                        <div className="flex items-start justify-between gap-2">
+                                          <div className="min-w-0">
+                                            <span className="font-bold text-[13px] block truncate leading-snug">
+                                              {booking.clientName}
+                                            </span>
+                                            <span className="text-[11px] opacity-85 tabular-nums block">
+                                              {formatTime12h(booking.startTime)} – {formatTime12h(booking.endTime)} ({durationHrs} {durationHrs === 1 ? 'hr' : 'hrs'}) · {booking.bookingCode}
+                                            </span>
+                                          </div>
+                                          <span className="font-extrabold text-sm tabular-nums flex-shrink-0">
+                                            ₱{(booking.totalAmount || 0).toLocaleString()}
                                           </span>
                                         </div>
-                                        <span className="font-bold tabular-nums flex-shrink-0">
-                                          ₱{(booking.totalAmount || 0).toLocaleString()}
-                                        </span>
-                                      </button>
+
+                                        <div className="flex items-center justify-between gap-2 pt-0.5">
+                                          <span className="text-[11px] font-semibold opacity-85">
+                                            {booking.paymentMethod} · {isPaid ? 'Paid' : 'Pending'}
+                                          </span>
+                                          {!isPaid && (
+                                            <button
+                                              type="button"
+                                              onClick={(e) => {
+                                                e.stopPropagation();
+                                                updateBookingStatus(booking.id, { paymentStatus: 'PAID' });
+                                              }}
+                                              className="px-2.5 py-1 rounded-lg bg-[var(--brand-gold)] hover:bg-[var(--brand-gold-hover)] text-[#0d253f] text-[11px] font-extrabold transition-colors cursor-pointer"
+                                            >
+                                              Mark Paid
+                                            </button>
+                                          )}
+                                        </div>
+                                      </div>
                                     </td>
                                   );
                                 }
 
                                 if (inOpenPlay) {
                                   return (
-                                    <td key={court.id} className="py-1.5 px-3 align-middle">
-                                      <div className="px-3 py-2 rounded-xl bg-[var(--brand-teal-soft)]/50 border border-dashed border-[var(--brand-teal)]/40 text-[var(--brand-teal)] font-semibold">
+                                    <td key={court.id} className="p-1.5 align-middle border-l border-[var(--border-hairline)]/60">
+                                      <div className="px-3 py-2 rounded-xl bg-[var(--brand-teal-soft)]/45 text-[var(--brand-teal)] font-semibold">
                                         Morning Open Play ({openPlayStartLabel} – {openPlayEndLabel})
                                       </div>
                                     </td>
@@ -4201,7 +4345,7 @@ export default function AdminPage() {
                                 }
 
                                 return (
-                                  <td key={court.id} className="py-1.5 px-3 align-middle">
+                                  <td key={court.id} className="p-1.5 align-middle border-l border-[var(--border-hairline)]/60">
                                     <button
                                       type="button"
                                       onClick={() => {
@@ -4213,14 +4357,16 @@ export default function AdminPage() {
                                         setAddBookingError('');
                                         setIsAddBookingModalOpen(true);
                                       }}
-                                      className={`w-full text-left px-3 py-2 rounded-xl border border-dashed font-medium transition-colors cursor-pointer flex items-center justify-between ${
+                                      className={`group w-full text-left px-3 py-2 rounded-xl font-medium transition-colors cursor-pointer flex items-center justify-between ${
                                         isPassedSlot
-                                          ? 'border-transparent bg-[var(--bg-subtle)]/55 text-[var(--ink-muted)] opacity-65 hover:opacity-100 hover:border-[var(--border-strong)]'
-                                          : 'border-[var(--border-hairline)] hover:border-[var(--brand-teal)] hover:bg-[var(--brand-teal-soft)]/30 text-[var(--ink-muted)] hover:text-[var(--brand-teal)]'
+                                          ? 'bg-[var(--bg-subtle)]/40 text-[var(--ink-muted)] opacity-60 hover:opacity-100 hover:bg-[var(--bg-subtle)]'
+                                          : 'hover:bg-[var(--brand-teal-soft)]/35 text-[var(--ink-muted)]/75 hover:text-[var(--brand-teal)]'
                                       }`}
                                     >
                                       <span>{isPassedSlot ? 'Passed' : 'Open'}</span>
-                                      <span className="text-[11px] font-bold">{isPassedSlot ? '+ Log past' : '+ Book'}</span>
+                                      <span className="text-[11px] font-bold opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity">
+                                        {isPassedSlot ? '+ Log past' : '+ Book'}
+                                      </span>
                                     </button>
                                   </td>
                                 );
@@ -4235,6 +4381,9 @@ export default function AdminPage() {
               );
             })()}
 
+            {/* BOOKINGS LIST VIEW (Roster + Search/Filter Toolbar + Table) */}
+            {bookingsViewMode === 'list' && (
+              <>
             {/* MORNING OPEN PLAY DAILY ROSTER CARD (Hidden on All/Regular when Open Play is disabled & 0 players) */}
             {(() => {
               const targetDate = rosterDate || todayStr || '';
@@ -4789,6 +4938,8 @@ export default function AdminPage() {
                 </span>
               </div>
             </div>
+              </>
+            )}
           </div>
         )}
 
