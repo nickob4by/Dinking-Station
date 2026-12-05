@@ -187,35 +187,43 @@ export default function HomePage() {
 
       {/* Opening Composition: Mobile = 100svh Hero-only (never clips on any phone); Desktop = Hero + Experience */}
       <div className="lg:min-h-[calc(100dvh-68px)] flex flex-col justify-between border-b border-[var(--border-hairline)]">
-        {/* Full-Bleed Court Photo Hero (Right Logo Card Removed — Unobstructed Court View) */}
-        <section className="relative min-h-[calc(100svh-60px)] lg:min-h-0 lg:flex-1 flex items-center overflow-hidden">
-          {/* Background Court Photography */}
-          <div className="absolute inset-0 z-0">
+        {/* Full-Bleed Court Photo Hero (Desktop: full-bleed right court; Mobile: vivid top photo banner + crisp solid hero) */}
+        <section className="relative lg:flex-1 flex flex-col md:flex-row md:items-center overflow-hidden bg-[var(--bg-canvas)]">
+          {/* Mobile Vivid Court Photo Header (Zero washout, crisp teal court) */}
+          <div className="relative md:hidden w-full h-40 sm:h-48 overflow-hidden bg-[var(--bg-subtle)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={activeHeroImage}
               alt={`${siteConfig.brandName} pickleball court`}
-              className="w-full h-full object-cover object-center sm:object-[68%_center]"
+              className="w-full h-full object-cover object-center"
+            />
+            <div
+              className="absolute inset-x-0 bottom-0 h-14 pointer-events-none"
+              style={{
+                background: 'linear-gradient(180deg, transparent 0%, var(--bg-canvas) 100%)'
+              }}
+            />
+          </div>
+
+          {/* Desktop Background Court Photography */}
+          <div className="absolute inset-0 z-0 hidden md:block">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={activeHeroImage}
+              alt={`${siteConfig.brandName} pickleball court`}
+              className="w-full h-full object-cover object-[68%_center]"
             />
             {/* Smooth left-to-right warm-linen / deep-navy gradient fade so text stays WCAG AA+ while the right court stays crisp */}
             <div
-              className="absolute inset-0 hidden md:block"
+              className="absolute inset-0"
               style={{
                 background:
                   'linear-gradient(90deg, var(--bg-canvas) 0%, var(--bg-canvas) 36%, color-mix(in srgb, var(--bg-canvas) 82%, transparent) 52%, color-mix(in srgb, var(--bg-canvas) 22%, transparent) 72%, transparent 100%)'
               }}
             />
-            {/* Mobile soft readability overlay */}
-            <div
-              className="absolute inset-0 md:hidden"
-              style={{
-                background:
-                  'linear-gradient(180deg, color-mix(in srgb, var(--bg-canvas) 94%, transparent) 0%, color-mix(in srgb, var(--bg-canvas) 82%, transparent) 60%, color-mix(in srgb, var(--bg-canvas) 95%, transparent) 100%)'
-              }}
-            />
           </div>
 
-          <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16">
+          <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8 md:py-14 lg:py-16">
             <div className="max-w-xl lg:max-w-2xl space-y-5 sm:space-y-6">
               <motion.h1
                 initial={{ opacity: 0, y: 14 }}
@@ -292,7 +300,7 @@ export default function HomePage() {
                     {siteConfig.defaultCurrency}
                     {baseDayRate} day
                     {baseEveRate && baseEveRate !== baseDayRate
-                      ? ` · ${siteConfig.defaultCurrency}${baseEveRate} eve`
+                      ? ` · ${siteConfig.defaultCurrency}${baseEveRate} night`
                       : ''}
                   </span>
                 </div>
