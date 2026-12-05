@@ -218,32 +218,42 @@ export default function HomePage() {
           <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16">
             <div className="max-w-xl lg:max-w-2xl space-y-5 sm:space-y-6">
               <motion.h1
-                initial={{ opacity: 0.92, y: 10 }}
+                initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
                 className="font-display text-[2.85rem] sm:text-6xl lg:text-[4.85rem] xl:text-[5.25rem] font-extrabold uppercase tracking-[-0.025em] leading-[0.92] text-[var(--ink-primary)]"
               >
                 Book your court. Hit the kitchen.
               </motion.h1>
 
-              <p className="text-base sm:text-lg text-[var(--ink-secondary)] max-w-lg leading-relaxed font-medium">
+              <motion.p
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.34, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+                className="text-base sm:text-lg text-[var(--ink-secondary)] max-w-lg leading-relaxed font-medium"
+              >
                 Reserve cushioned pickleball courts or Morning Open Play passes in seconds. Pay with GCash or cash at the desk.
-              </p>
+              </motion.p>
 
               {/* Primary CTA + Contextual Open Play Action */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.32, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+                className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1"
+              >
                 <a
                   href="#booking-rail"
-                  className="h-12 sm:h-13 px-7 rounded-xl bg-[var(--brand-gold)] hover:bg-[var(--brand-gold-hover)] text-[#0d253f] font-bold text-sm sm:text-base transition-colors flex items-center justify-center gap-2 shadow-[0_12px_28px_-10px_rgba(230,176,30,0.65)]"
+                  className="group h-12 sm:h-13 px-7 rounded-xl bg-[var(--brand-gold)] hover:bg-[var(--brand-gold-hover)] text-[#0d253f] font-bold text-sm sm:text-base transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_18px_34px_-10px_rgba(230,176,30,0.8)] active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 shadow-[0_12px_28px_-10px_rgba(230,176,30,0.65)]"
                 >
                   <span>Book a Court</span>
-                  <ArrowDown className="w-4 h-4 stroke-[2.5] flex-shrink-0" />
+                  <ArrowDown className="w-4 h-4 stroke-[2.5] flex-shrink-0 transition-transform duration-200 group-hover:translate-y-0.5" />
                 </a>
 
                 {openPlaySettings.openPlayEnabled === 1 && (
                   <a
                     href="#booking-rail"
-                    className="h-12 sm:h-13 px-6 rounded-xl bg-[var(--bg-surface)]/95 hover:bg-[var(--bg-surface)] text-[var(--ink-primary)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] font-semibold text-sm sm:text-base transition-colors flex items-center justify-center gap-2 shadow-xs"
+                    className="h-12 sm:h-13 px-6 rounded-xl bg-[var(--bg-surface)]/95 hover:bg-[var(--bg-surface)] text-[var(--ink-primary)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] font-semibold text-sm sm:text-base transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 shadow-xs"
                   >
                     <Users className="w-4 h-4 text-[var(--brand-teal)] flex-shrink-0" />
                     <span className="tabular-nums">
@@ -252,44 +262,49 @@ export default function HomePage() {
                     </span>
                   </a>
                 )}
-              </div>
+              </motion.div>
 
               {/* Grounded Club Info Strip */}
-              <div className="pt-4 sm:pt-5 border-t border-[var(--border-hairline)]/80 grid grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-3 text-sm max-w-lg">
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.32, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                className="pt-4 sm:pt-5 border-t border-[var(--border-hairline)]/80 grid grid-cols-2 sm:grid-cols-3 gap-x-6 sm:gap-x-7 gap-y-3 text-sm max-w-xl"
+              >
                 <div>
-                  <span className="text-xs text-[var(--ink-muted)] flex items-center gap-1.5">
+                  <span className="text-xs font-medium text-[var(--ink-muted)] flex items-center gap-1.5">
                     <Clock className="w-3.5 h-3.5 text-[var(--brand-teal)] flex-shrink-0" />
                     Court Hours
                   </span>
-                  <span className="font-semibold text-[var(--ink-primary)] tabular-nums block mt-0.5 text-[13px] sm:text-sm">
-                    {formatTime12h(courtOpenTime)} to {formatTime12h(courtCloseTime)}
+                  <span className="font-semibold text-[var(--ink-primary)] tabular-nums block mt-1 text-[13px] sm:text-sm whitespace-nowrap">
+                    {formatTime12h(courtOpenTime)} – {formatTime12h(courtCloseTime)}
                   </span>
                 </div>
 
                 <div>
-                  <span className="text-xs text-[var(--ink-muted)] flex items-center gap-1.5">
+                  <span className="text-xs font-medium text-[var(--ink-muted)] flex items-center gap-1.5">
                     <Banknote className="w-3.5 h-3.5 text-[var(--brand-teal)] flex-shrink-0" />
                     Hourly Rates
                   </span>
-                  <span className="font-semibold text-[var(--ink-primary)] tabular-nums block mt-0.5 text-[13px] sm:text-sm">
+                  <span className="font-semibold text-[var(--ink-primary)] tabular-nums block mt-1 text-[13px] sm:text-sm whitespace-nowrap">
                     {siteConfig.defaultCurrency}
                     {baseDayRate} day
                     {baseEveRate && baseEveRate !== baseDayRate
-                      ? ` / ${siteConfig.defaultCurrency}${baseEveRate} eve`
+                      ? ` · ${siteConfig.defaultCurrency}${baseEveRate} eve`
                       : ''}
                   </span>
                 </div>
 
                 <div className="col-span-2 sm:col-span-1 pt-2 sm:pt-0 border-t sm:border-t-0 border-[var(--border-hairline)]/60 flex sm:block items-center justify-between">
-                  <span className="text-xs text-[var(--ink-muted)] flex items-center gap-1.5">
+                  <span className="text-xs font-medium text-[var(--ink-muted)] flex items-center gap-1.5">
                     <MapPin className="w-3.5 h-3.5 text-[var(--brand-teal)] flex-shrink-0" />
                     Courts Ready
                   </span>
-                  <span className="font-semibold text-[var(--ink-primary)] tabular-nums sm:block sm:mt-0.5 text-[13px] sm:text-sm">
+                  <span className="font-semibold text-[var(--ink-primary)] tabular-nums sm:block sm:mt-1 text-[13px] sm:text-sm">
                     {loadingCourts ? 'Checking...' : `${activeCourts.length} of ${courts.length} active`}
                   </span>
                 </div>
-              </div>
+              </motion.div>
             </div>
           </div>
         </section>
@@ -310,27 +325,31 @@ export default function HomePage() {
               <div className="pt-1">
                 <a
                   href="#booking-rail"
-                  className="inline-flex items-center gap-2 h-10 px-5 rounded-xl bg-[#0d253f] dark:bg-[var(--brand-gold)] text-[#f7f4ec] dark:text-[#0d253f] hover:opacity-90 font-bold text-xs sm:text-sm transition-opacity"
+                  className="group inline-flex items-center gap-2 h-10 px-5 rounded-xl bg-[#0d253f] dark:bg-[var(--brand-gold)] text-[#f7f4ec] dark:text-[#0d253f] hover:bg-[#16385c] dark:hover:bg-[var(--brand-gold-hover)] font-bold text-xs sm:text-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98]"
                 >
                   <span>Reserve a Slot</span>
-                  <ArrowDown className="w-3.5 h-3.5 stroke-[2.5]" />
+                  <ArrowDown className="w-3.5 h-3.5 stroke-[2.5] transition-transform duration-200 group-hover:translate-y-0.5" />
                 </a>
               </div>
             </div>
 
             <div className="lg:col-span-7 grid grid-cols-3 gap-2.5 sm:gap-4">
               {resolvedGallery.map((imgUrl, idx) => (
-                <div
+                <motion.div
                   key={idx}
-                  className="relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden bg-[var(--bg-subtle)] border border-[var(--border-hairline)] group"
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{ duration: 0.32, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                  className="relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden bg-[var(--bg-subtle)] border border-[var(--border-hairline)] group transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_16px_32px_-14px_rgba(13,37,63,0.3)]"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={imgUrl}
                     alt={galleryAlts[idx]}
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
                   />
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
@@ -338,11 +357,52 @@ export default function HomePage() {
       </div>
 
       {/* Instant Booking Rail Section */}
-      <main id="booking-rail" className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 scroll-mt-20">
+      <main id="booking-rail" className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 scroll-mt-24">
         {loadingCourts ? (
-          <div className="h-96 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] flex flex-col items-center justify-center gap-2 text-sm text-[var(--ink-muted)]">
-            <span className="font-semibold text-[var(--ink-primary)]">Loading courts and schedule...</span>
-            <span>Fetching live availability for {siteConfig.brandName}</span>
+          <div
+            aria-label="Loading courts and schedule"
+            className="ds-surface rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[0_12px_36px_-18px_rgba(13,37,63,0.14)] overflow-hidden"
+          >
+            {/* Header & Court Tab Skeletons */}
+            <div className="p-4 sm:p-6 border-b border-[var(--border-hairline)] space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div className="space-y-2">
+                  <div className="h-8 w-52 rounded-lg ds-skeleton" />
+                  <div className="h-4 w-72 max-w-full rounded-md ds-skeleton" />
+                </div>
+                <div className="h-9 w-36 rounded-lg ds-skeleton" />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="h-[74px] rounded-xl ds-skeleton" />
+                <div className="h-[74px] rounded-xl ds-skeleton" />
+              </div>
+            </div>
+
+            {/* Date Strip Skeleton */}
+            <div className="px-4 sm:px-6 py-4 bg-[var(--bg-canvas)]/70 border-b border-[var(--border-hairline)] space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="h-5 w-44 rounded-md ds-skeleton" />
+                <div className="h-9 w-48 rounded-lg ds-skeleton" />
+              </div>
+              <div className="flex items-center gap-2 overflow-hidden">
+                {Array.from({ length: 10 }).map((_, i) => (
+                  <div key={i} className="flex-shrink-0 w-[68px] h-[72px] rounded-xl ds-skeleton" />
+                ))}
+              </div>
+            </div>
+
+            {/* Slot Grid Shimmer Tiles */}
+            <div className="p-4 sm:p-6 space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="h-4 w-48 rounded-md ds-skeleton" />
+                <div className="h-4 w-64 max-w-full rounded-md ds-skeleton" />
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
+                {Array.from({ length: 12 }).map((_, i) => (
+                  <div key={i} className="h-[72px] rounded-xl ds-skeleton" />
+                ))}
+              </div>
+            </div>
           </div>
         ) : loadError ? (
           <div className="p-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-center space-y-3">
@@ -399,91 +459,205 @@ export default function HomePage() {
         )}
       </main>
 
-      {/* Grounded Club Rates & House Info Strip */}
+      {/* Grounded Club Rates & House Info Section */}
       <section
         id="club-info"
         aria-label="Club rates and house info"
-        className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]/70 py-10 sm:py-14 scroll-mt-20"
+        className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]/80 py-12 sm:py-14 scroll-mt-24"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-10">
-            <div className="space-y-2">
-              <h2 className="font-display text-2xl font-extrabold uppercase tracking-tight text-[var(--ink-primary)]">
-                Court Rates &amp; Hours
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <h2 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-[var(--ink-primary)] leading-none">
+                Club Rates &amp; House Info
               </h2>
-              <p className="text-sm text-[var(--ink-secondary)] leading-relaxed tabular-nums">
-                Open daily from {formatTime12h(courtOpenTime)} to {formatTime12h(courtCloseTime)}. Private courts start at{' '}
-                <strong className="text-[var(--ink-primary)]">
-                  {siteConfig.defaultCurrency}
-                  {baseDayRate}/hr
-                </strong>{' '}
-                daytime
-                {baseEveRate && baseEveRate !== baseDayRate
-                  ? ` and ${siteConfig.defaultCurrency}${baseEveRate}/hr in the evening`
-                  : ''}
-                . Morning Open Play passes are{' '}
-                <strong className="text-[var(--ink-primary)]">
-                  {siteConfig.defaultCurrency}
-                  {openPlaySettings.openPlayPrice ?? 130}
-                </strong>{' '}
-                per player.
+              <p className="text-sm text-[var(--ink-secondary)] mt-1.5">
+                Everything you need to know before stepping onto the court.
               </p>
             </div>
+            <a
+              href="#booking-rail"
+              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[var(--brand-teal)] hover:underline self-start sm:self-auto"
+            >
+              <span>Check live availability</span>
+              <ArrowDown className="w-3.5 h-3.5 rotate-180" />
+            </a>
+          </div>
 
-            <div className="space-y-2">
-              <h2 className="font-display text-2xl font-extrabold uppercase tracking-tight text-[var(--ink-primary)]">
-                Payments &amp; Check-In
-              </h2>
-              <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
-                Pay online via GCash QR with screenshot upload, or settle in cash at the front desk. Present your{' '}
-                <strong className="text-[var(--ink-primary)]">DS-XXXX</strong> reservation code 10 minutes before your scheduled slot.
-              </p>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+            {/* Rates & Hours Card */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="ds-surface p-5 sm:p-6 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-16px_rgba(13,37,63,0.18)] flex flex-col justify-between gap-4"
+            >
+              <div className="space-y-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[var(--brand-teal-soft)] text-[var(--brand-teal)] flex items-center justify-center flex-shrink-0">
+                    <Clock className="w-4 h-4" />
+                  </div>
+                  <h3 className="font-display text-2xl font-extrabold uppercase tracking-tight text-[var(--ink-primary)] leading-none">
+                    Court Rates &amp; Hours
+                  </h3>
+                </div>
+                <p className="text-sm text-[var(--ink-secondary)] leading-relaxed tabular-nums">
+                  Open daily from <strong className="text-[var(--ink-primary)]">{formatTime12h(courtOpenTime)} – {formatTime12h(courtCloseTime)}</strong>. Private court rates adjust automatically for daytime and floodlit evening play.
+                </p>
+              </div>
 
-            <div className="space-y-2">
-              <h2 className="font-display text-2xl font-extrabold uppercase tracking-tight text-[var(--ink-primary)]">
-                Venue &amp; Court Gear
-              </h2>
-              <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
-                Located at {siteConfig.address}. Need paddles, tournament balls, or cold drinks? Our front-desk mini store stocks rentals and refreshments daily. Call{' '}
-                <span className="font-semibold text-[var(--ink-primary)] tabular-nums">{siteConfig.contactPhone}</span> for group inquiries.
-              </p>
-            </div>
+              <div className="pt-3 border-t border-[var(--border-hairline)] flex flex-wrap items-center gap-2 text-xs font-bold tabular-nums">
+                <span className="px-2.5 py-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--ink-primary)]">
+                  Day {siteConfig.defaultCurrency}{baseDayRate}/hr
+                </span>
+                {baseEveRate && baseEveRate !== baseDayRate && (
+                  <span className="px-2.5 py-1 rounded-lg bg-[var(--brand-teal-soft)] text-[var(--brand-teal)]">
+                    Evening {siteConfig.defaultCurrency}{baseEveRate}/hr
+                  </span>
+                )}
+                {openPlaySettings.openPlayEnabled === 1 && (
+                  <span className="px-2.5 py-1 rounded-lg bg-[var(--brand-gold-soft)] text-[#6a4c03] dark:text-[var(--brand-gold)]">
+                    Open Play {siteConfig.defaultCurrency}{openPlaySettings.openPlayPrice ?? 130}
+                  </span>
+                )}
+              </div>
+            </motion.div>
+
+            {/* Payments & Check-In Card */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.28, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+              className="ds-surface p-5 sm:p-6 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-16px_rgba(13,37,63,0.18)] flex flex-col justify-between gap-4"
+            >
+              <div className="space-y-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[var(--brand-gold-soft)] text-[#7a5804] dark:text-[var(--brand-gold)] flex items-center justify-center flex-shrink-0">
+                    <Banknote className="w-4 h-4" />
+                  </div>
+                  <h3 className="font-display text-2xl font-extrabold uppercase tracking-tight text-[var(--ink-primary)] leading-none">
+                    Payments &amp; Check-In
+                  </h3>
+                </div>
+                <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
+                  Pay online via GCash with receipt upload, or settle in cash at the front desk. Present your{' '}
+                  <strong className="text-[var(--ink-primary)]">DS-XXXX</strong> reservation code 10 minutes before play.
+                </p>
+              </div>
+
+              <div className="pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-[var(--ink-secondary)]">Already booked?</span>
+                <button
+                  type="button"
+                  onClick={() => setIsLookupOpen(true)}
+                  className="font-bold text-[var(--brand-teal)] hover:underline cursor-pointer"
+                >
+                  Look up booking code →
+                </button>
+              </div>
+            </motion.div>
+
+            {/* Venue & Court Gear Card */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.28, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+              className="ds-surface p-5 sm:p-6 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-16px_rgba(13,37,63,0.18)] flex flex-col justify-between gap-4"
+            >
+              <div className="space-y-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[var(--brand-teal-soft)] text-[var(--brand-teal)] flex items-center justify-center flex-shrink-0">
+                    <MapPin className="w-4 h-4" />
+                  </div>
+                  <h3 className="font-display text-2xl font-extrabold uppercase tracking-tight text-[var(--ink-primary)] leading-none">
+                    Venue &amp; Court Gear
+                  </h3>
+                </div>
+                <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
+                  Located at <strong className="text-[var(--ink-primary)]">{siteConfig.address}</strong>. Need carbon paddles, tournament balls, or cold drinks? Our front-desk pro shop stocks rentals and refreshments daily.
+                </p>
+              </div>
+
+              <div className="pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-[var(--ink-secondary)]">Group bookings</span>
+                <span className="font-bold text-[var(--ink-primary)] tabular-nums flex items-center gap-1.5">
+                  <Phone className="w-3.5 h-3.5 text-[var(--brand-teal)]" />
+                  {siteConfig.contactPhone}
+                </span>
+              </div>
+            </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Grounded Club Footer */}
-      <footer className="mt-auto border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] pt-8 pb-[max(2rem,env(safe-area-inset-bottom))]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
-          <div className="flex items-center gap-3">
-            <img
-              src={siteConfig.logo}
-              alt={siteConfig.brandName}
-              className="w-9 h-9 object-contain flex-shrink-0"
-            />
-            <div>
-              <span className="font-display text-lg font-extrabold uppercase text-[var(--ink-primary)] block leading-none">
-                {siteConfig.brandName}
+      {/* Deep-Navy Bookend Club Footer */}
+      <footer className="bg-[#0d253f] dark:bg-[#071320] text-[#f7f4ec] border-t border-white/10 pt-10 pb-[max(2.25rem,env(safe-area-inset-bottom))]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+            <div className="md:col-span-5 flex items-start gap-3.5">
+              <img
+                src={siteConfig.logo}
+                alt={siteConfig.brandName}
+                className="w-11 h-11 object-contain flex-shrink-0 drop-shadow-[0_4px_12px_rgba(0,0,0,0.35)]"
+              />
+              <div className="space-y-1">
+                <span className="font-display text-2xl font-extrabold uppercase tracking-tight text-[#f7f4ec] block leading-none">
+                  {siteConfig.brandName}
+                </span>
+                <span className="text-xs text-[#8ec7d4] font-medium block">
+                  {siteConfig.brandTagline}
+                </span>
+                <p className="text-xs text-[#b5cedb] leading-relaxed pt-1 max-w-xs">
+                  {siteConfig.address}
+                </p>
+              </div>
+            </div>
+
+            <div className="md:col-span-4 space-y-2 text-xs">
+              <span className="font-display text-base font-bold uppercase tracking-wide text-[#f2c138] block">
+                Club Hours &amp; Desk
               </span>
-              <span className="text-xs text-[var(--ink-muted)] flex items-center gap-1.5 mt-1">
-                <Phone className="w-3 h-3 text-[var(--brand-teal)]" />
+              <p className="text-[#cde0ec] tabular-nums flex items-center gap-2">
+                <Clock className="w-3.5 h-3.5 text-[#8ec7d4] flex-shrink-0" />
+                Daily, {formatTime12h(courtOpenTime)} – {formatTime12h(courtCloseTime)}
+              </p>
+              <p className="text-[#cde0ec] tabular-nums flex items-center gap-2">
+                <Phone className="w-3.5 h-3.5 text-[#8ec7d4] flex-shrink-0" />
                 {siteConfig.contactPhone}
+              </p>
+            </div>
+
+            <div className="md:col-span-3 space-y-2 text-xs">
+              <span className="font-display text-base font-bold uppercase tracking-wide text-[#f2c138] block">
+                Quick Links
               </span>
+              <div className="flex flex-col items-start gap-2 font-semibold text-[#cde0ec]">
+                <a href="#booking-rail" className="hover:text-white transition-colors">
+                  Book a Court
+                </a>
+                <a href="#club-info" className="hover:text-white transition-colors">
+                  Rates &amp; House Info
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setIsLookupOpen(true)}
+                  className="hover:text-white transition-colors cursor-pointer"
+                >
+                  Find Reservation
+                </button>
+                <Link href="/admin" className="hover:text-[#f2c138] transition-colors">
+                  Admin Portal
+                </Link>
+              </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-5 text-xs font-semibold text-[var(--ink-secondary)]">
-            <button
-              type="button"
-              onClick={() => setIsLookupOpen(true)}
-              className="hover:text-[var(--ink-primary)] transition-colors cursor-pointer"
-            >
-              Find Reservation
-            </button>
-            <Link href="/admin" className="hover:text-[var(--brand-teal)] transition-colors">
-              Admin Portal
-            </Link>
+          <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#9eb6c9]">
+            <span>© {new Date().getFullYear()} {siteConfig.brandName}. All rights reserved.</span>
+            <span>Instant court reservations · GCash &amp; Cash on-site</span>
           </div>
         </div>
       </footer>

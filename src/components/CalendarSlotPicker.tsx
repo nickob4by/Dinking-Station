@@ -493,13 +493,13 @@ export default function CalendarSlotPicker({
               </p>
             </div>
 
-            <div className="flex items-center gap-2 text-xs text-[var(--ink-muted)]">
-              <span className="tabular-nums">Synced {lastRefreshed || 'now'}</span>
+            <div className="flex items-center gap-2 text-xs text-[var(--ink-secondary)]">
+              <span className="tabular-nums font-medium">Synced {lastRefreshed || 'now'}</span>
               <button
                 type="button"
                 onClick={() => fetchBookings(false)}
                 disabled={loadingBookings}
-                className="h-9 px-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] text-[var(--ink-primary)] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="h-9 px-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] hover:bg-[var(--bg-surface)] text-[var(--ink-primary)] font-semibold flex items-center gap-1.5 transition-all duration-200 ease-out cursor-pointer"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loadingBookings ? 'animate-spin' : ''}`} />
                 <span>Refresh</span>
@@ -532,10 +532,10 @@ export default function CalendarSlotPicker({
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => onSelectCourt(court)}
-                  className={`relative text-left p-4 rounded-xl border transition-colors cursor-pointer overflow-hidden ${
+                  className={`relative text-left p-4 rounded-xl border transition-all duration-200 ease-out cursor-pointer overflow-hidden ${
                     isSelected
-                      ? 'border-[#0d253f] dark:border-[var(--brand-teal)] text-[#f7f4ec]'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)] text-[var(--ink-primary)]'
+                      ? 'border-[#0d253f] dark:border-[var(--brand-teal)] text-[#f7f4ec] shadow-[0_10px_24px_-12px_rgba(13,37,63,0.45)]'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] hover:border-[var(--brand-teal)] hover:bg-[var(--bg-surface)] hover:-translate-y-0.5 hover:shadow-[0_10px_22px_-12px_rgba(13,37,63,0.2)] text-[var(--ink-primary)]'
                   }`}
                 >
                   {isSelected && (
@@ -652,10 +652,10 @@ export default function CalendarSlotPicker({
                   key={day.dateStr}
                   type="button"
                   onClick={() => setSelectedDate(day.dateStr)}
-                  className={`relative flex-shrink-0 w-[68px] py-2.5 rounded-xl border text-center transition-colors cursor-pointer ${
+                  className={`relative flex-shrink-0 w-[68px] py-2.5 rounded-xl border text-center transition-all duration-200 ease-out cursor-pointer ${
                     active
-                      ? 'border-[var(--brand-teal)] text-[#0d253f]'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-[var(--ink-primary)]'
+                      ? 'border-[var(--brand-teal)] text-[#0d253f] shadow-[0_8px_18px_-8px_rgba(230,176,30,0.55)]'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--brand-teal)] hover:-translate-y-0.5 hover:shadow-xs text-[var(--ink-primary)]'
                   }`}
                 >
                   {active && (
@@ -765,7 +765,7 @@ export default function CalendarSlotPicker({
         )}
 
         {/* Step 4: Alerts & Hourly Time Slot Grid */}
-        <div className="p-4 sm:p-6 space-y-4">
+        <div className={`p-4 sm:p-6 space-y-4 transition-[padding] duration-200 ${selectionSummary ? 'pb-28 sm:pb-24' : ''}`}>
           {/* Rate Legend */}
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--ink-secondary)]">
             <div className="flex flex-wrap items-center gap-4">
@@ -781,29 +781,29 @@ export default function CalendarSlotPicker({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
+            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 font-medium text-[var(--ink-secondary)]">
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-xs bg-[var(--bg-canvas)] border border-[var(--border-strong)]" />
+                <span className="w-3.5 h-3.5 rounded-xs bg-[var(--bg-canvas)] border-2 border-[var(--border-strong)] dark:bg-[#183552] dark:border-[#6290b3]" />
                 Available
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-xs bg-[var(--brand-gold)]" />
+                <span className="w-3.5 h-3.5 rounded-xs bg-[var(--brand-gold)] border border-[#b9870c]" />
                 Selected
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-xs bg-rose-100 dark:bg-rose-950 border border-rose-300 dark:border-rose-700" />
+                <span className="w-3.5 h-3.5 rounded-xs bg-rose-100 dark:bg-rose-950 border border-rose-400 dark:border-rose-600" />
                 Booked
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-xs bg-[var(--brand-teal-soft)] border border-[var(--brand-teal)]/50" />
+                <span className="w-3.5 h-3.5 rounded-xs bg-[var(--brand-teal-soft)] border border-[var(--brand-teal)]/70" />
                 Open Play
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-xs bg-amber-100 dark:bg-amber-950 border border-amber-300 dark:border-amber-700" />
+                <span className="w-3.5 h-3.5 rounded-xs bg-amber-100 dark:bg-amber-950 border border-amber-400 dark:border-amber-600" />
                 Closed
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-xs bg-[var(--bg-subtle)] opacity-60" />
+                <span className="w-3.5 h-3.5 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-hairline)] opacity-75" />
                 Passed
               </span>
             </div>
@@ -866,7 +866,7 @@ export default function CalendarSlotPicker({
               {Array.from({ length: 12 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-[74px] rounded-xl bg-[var(--bg-subtle)] animate-pulse"
+                  className="h-[74px] rounded-xl ds-skeleton"
                 />
               ))}
             </div>
@@ -903,7 +903,7 @@ export default function CalendarSlotPicker({
 
                 const cardClasses: Record<typeof slotTone, string> = {
                   selected:
-                    'bg-[var(--brand-gold)] border-[#b9870c] text-[#0d253f] shadow-[0_6px_16px_-6px_rgba(230,176,30,0.55)] cursor-pointer',
+                    'bg-[var(--brand-gold)] border-[#b9870c] text-[#0d253f] shadow-[0_8px_20px_-6px_rgba(230,176,30,0.6)] -translate-y-0.5 cursor-pointer',
                   booked:
                     'bg-rose-50/95 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/70 text-rose-950/80 dark:text-rose-200 cursor-not-allowed',
                   openplay:
@@ -913,7 +913,7 @@ export default function CalendarSlotPicker({
                   past:
                     'bg-[var(--bg-subtle)]/65 border-transparent text-[var(--ink-muted)] opacity-55 cursor-not-allowed',
                   available:
-                    'bg-[var(--bg-canvas)] border-[var(--border-hairline)] hover:border-[var(--brand-teal)] text-[var(--ink-primary)] cursor-pointer'
+                    'bg-[var(--bg-canvas)] border-[var(--border-hairline)] hover:border-[var(--brand-teal)] hover:bg-[var(--bg-surface)] hover:-translate-y-0.5 hover:shadow-[0_10px_20px_-10px_rgba(13,37,63,0.22)] text-[var(--ink-primary)] cursor-pointer'
                 };
 
                 const labelClasses: Record<typeof slotTone, string> = {
@@ -935,7 +935,7 @@ export default function CalendarSlotPicker({
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.16, delay: Math.min(idx * 0.012, 0.16), ease: [0.22, 1, 0.36, 1] }}
                     whileTap={unavailable ? undefined : { scale: 0.96 }}
-                    className={`min-h-[72px] p-3 rounded-xl border text-left transition-colors flex flex-col justify-between ${cardClasses[slotTone]}`}
+                    className={`min-h-[72px] p-3 rounded-xl border text-left transition-all duration-200 ease-out flex flex-col justify-between ${cardClasses[slotTone]}`}
                   >
                     <div className="flex items-center justify-between gap-1">
                       <span
@@ -987,7 +987,7 @@ export default function CalendarSlotPicker({
                     {selectionSummary.durationHours === 1 ? 'hour' : 'hours'})
                   </p>
                   <p className="font-display text-xl sm:text-2xl font-extrabold tracking-tight tabular-nums leading-tight mt-0.5">
-                    {formatTime12h(selectionSummary.startTime)} to {formatTime12h(selectionSummary.endTime)}
+                    {formatTime12h(selectionSummary.startTime)} – {formatTime12h(selectionSummary.endTime)}
                   </p>
                 </div>
 
@@ -1027,7 +1027,7 @@ export default function CalendarSlotPicker({
                       scheduledRuleName: activePriceChange?.name
                     })
                   }
-                  className="flex-1 sm:flex-none h-12 px-6 rounded-xl bg-[var(--brand-gold)] hover:bg-[var(--brand-gold-hover)] text-[#0d253f] font-bold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="flex-1 sm:flex-none h-12 px-6 rounded-xl bg-[var(--brand-gold)] hover:bg-[var(--brand-gold-hover)] text-[#0d253f] font-bold text-sm flex items-center justify-center gap-2 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-8px_rgba(230,176,30,0.75)] active:translate-y-0 active:scale-[0.98] cursor-pointer"
                 >
                   <span>Continue to Checkout</span>
                   <ChevronRight className="w-4 h-4 stroke-[2.5]" />

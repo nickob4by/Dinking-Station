@@ -17,8 +17,8 @@
 
   /* Ink ramp (WCAG AA+ on #F7F4EC & #FFFDF8) */
   --ink-primary: #0d253f;
-  --ink-secondary: #314b63;
-  --ink-muted: #576d82;
+  --ink-secondary: #2b455e;
+  --ink-muted: #4a6075;
 
   /* Brand tokens derived directly from the Dinking Station emblem */
   --brand-navy: #0d253f;
@@ -39,8 +39,8 @@
   --border-strong: #2d5173;
 
   --ink-primary: #f5f1e6;
-  --ink-secondary: #c5d3df;
-  --ink-muted: #8ea5b8;
+  --ink-secondary: #ccdae6;
+  --ink-muted: #9eb6c9;
 
   --brand-navy: #f5f1e6;
   --brand-navy-deep: #060f1a;
@@ -60,9 +60,46 @@ body {
   color: var(--ink-primary);
   font-family: var(--font-sans);
   caret-color: var(--brand-teal);
-  transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 200ms cubic-bezier(0.22, 1, 0.36, 1);
   overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body,
+  header,
+  section,
+  main,
+  footer,
+  .ds-surface {
+    transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes ds-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.ds-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--bg-subtle) 25%,
+    color-mix(in srgb, var(--bg-surface) 75%, var(--bg-subtle)) 50%,
+    var(--bg-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: ds-shimmer 1.45s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-skeleton {
+    animation: none;
+  }
 }
 
 ::selection {
