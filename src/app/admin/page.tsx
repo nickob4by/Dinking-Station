@@ -207,18 +207,22 @@ export default function AdminPage() {
   const mobileNavRef = useRef<HTMLElement | null>(null);
   const desktopTabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const mobileTabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const [desktopTabRect, setDesktopTabRect] = useState<{ left: number; width: number } | null>(null);
-  const [mobileTabRect, setMobileTabRect] = useState<{ left: number; width: number } | null>(null);
+  const [desktopTabRect, setDesktopTabRect] = useState<{ left: number; width: number; animate: boolean } | null>(null);
+  const [mobileTabRect, setMobileTabRect] = useState<{ left: number; width: number; animate: boolean } | null>(null);
+  const prevMeasuredTabRef = useRef<string>(activeTab);
 
   useEffect(() => {
     if (!isAuthenticated) return;
-    const measureTabs = () => {
+    const isTabSwitch = prevMeasuredTabRef.current !== activeTab;
+    prevMeasuredTabRef.current = activeTab;
+
+    const measureTabs = (shouldAnimate: boolean) => {
       const dEl = desktopTabRefs.current[activeTab];
       if (dEl && dEl.offsetWidth > 0) {
         setDesktopTabRect((prev) =>
           prev && prev.left === dEl.offsetLeft && prev.width === dEl.offsetWidth
             ? prev
-            : { left: dEl.offsetLeft, width: dEl.offsetWidth }
+            : { left: dEl.offsetLeft, width: dEl.offsetWidth, animate: shouldAnimate && prev !== null }
         );
       }
       const mEl = mobileTabRefs.current[activeTab];
@@ -226,18 +230,18 @@ export default function AdminPage() {
         setMobileTabRect((prev) =>
           prev && prev.left === mEl.offsetLeft && prev.width === mEl.offsetWidth
             ? prev
-            : { left: mEl.offsetLeft, width: mEl.offsetWidth }
+            : { left: mEl.offsetLeft, width: mEl.offsetWidth, animate: shouldAnimate && prev !== null }
         );
       }
     };
 
-    measureTabs();
-    const raf = requestAnimationFrame(measureTabs);
-    const t1 = window.setTimeout(measureTabs, 120);
+    measureTabs(isTabSwitch);
+    const raf = requestAnimationFrame(() => measureTabs(isTabSwitch));
+    const snapMeasure = () => measureTabs(false);
 
     let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
-      ro = new ResizeObserver(measureTabs);
+      ro = new ResizeObserver(snapMeasure);
       if (desktopNavRef.current) ro.observe(desktopNavRef.current);
       if (mobileNavRef.current) ro.observe(mobileNavRef.current);
       Object.values(desktopTabRefs.current).forEach((el) => el && ro?.observe(el));
@@ -245,15 +249,14 @@ export default function AdminPage() {
     }
 
     if (typeof document !== 'undefined' && 'fonts' in document) {
-      document.fonts.ready.then(measureTabs).catch(() => {});
+      document.fonts.ready.then(snapMeasure).catch(() => {});
     }
-    window.addEventListener('resize', measureTabs);
+    window.addEventListener('resize', snapMeasure);
 
     return () => {
       cancelAnimationFrame(raf);
-      window.clearTimeout(t1);
       ro?.disconnect();
-      window.removeEventListener('resize', measureTabs);
+      window.removeEventListener('resize', snapMeasure);
     };
   }, [activeTab, isAuthenticated, bookings.length]);
   const [verifyingBooking, setVerifyingBooking] = useState<Booking | null>(null);
@@ -2784,7 +2787,11 @@ export default function AdminPage() {
               <motion.div
                 initial={false}
                 animate={{ x: desktopTabRect.left, width: desktopTabRect.width }}
-                transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                transition={
+                  desktopTabRect.animate
+                    ? { type: 'spring', stiffness: 420, damping: 34 }
+                    : { duration: 0 }
+                }
                 className="absolute left-0 h-12 -bottom-[1px] bg-[var(--bg-canvas)] rounded-t-[20px] z-0 pointer-events-none"
               >
                 {/* Left concave fillet */}
@@ -2846,15 +2853,13 @@ export default function AdminPage() {
 
           {/* Right Utility Controls */}
           <div className="flex items-center gap-1.5 sm:gap-2 py-2.5 flex-shrink-0">
-            {lastSynced && (
-              <div
-                className="hidden 2xl:flex items-center gap-1.5 px-2.5 h-9 rounded-full bg-white/8 text-[11px] text-[#bfd2e0] tabular-nums"
-                title={`Last synced at ${lastSynced}`}
-              >
-                <span className={`w-2 h-2 rounded-full ${isSyncing ? 'bg-[#f2c138]' : 'bg-emerald-400'}`} />
-                <span>{lastSynced}</span>
-              </div>
-            )}
+            <div
+              className="hidden 2xl:flex items-center justify-center gap-1.5 w-[108px] px-2.5 h-9 rounded-full bg-white/8 text-[11px] text-[#bfd2e0] tabular-nums"
+              title={lastSynced ? `Last synced at ${lastSynced}` : 'Syncing live data...'}
+            >
+              <span className={`w-2 h-2 rounded-full flex-shrink-0 ${isSyncing || !lastSynced ? 'bg-[#f2c138]' : 'bg-emerald-400'}`} />
+              <span className="truncate">{lastSynced || 'Syncing...'}</span>
+            </div>
 
             <button
               type="button"
@@ -2911,7 +2916,11 @@ export default function AdminPage() {
             <motion.div
               initial={false}
               animate={{ x: mobileTabRect.left, width: mobileTabRect.width }}
-              transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+              transition={
+                mobileTabRect.animate
+                  ? { type: 'spring', stiffness: 420, damping: 34 }
+                  : { duration: 0 }
+              }
               className="absolute left-0 h-11 -bottom-[1px] bg-[var(--bg-canvas)] rounded-t-[18px] z-0 pointer-events-none"
             >
               <svg
