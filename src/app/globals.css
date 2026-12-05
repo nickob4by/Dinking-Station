@@ -63,19 +63,6 @@ body {
   overflow-x: clip;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  body,
-  header,
-  section,
-  main,
-  footer,
-  .ds-surface {
-    transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
-      color 220ms cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-}
-
 @keyframes ds-shimmer {
   0% {
     background-position: -200% 0;

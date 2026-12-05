@@ -294,7 +294,7 @@ export default function BookingModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close booking dialog"
-                className="w-9 h-9 rounded-xl text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] flex items-center justify-center transition-colors cursor-pointer flex-shrink-0"
+                className="w-11 h-11 sm:w-9 sm:h-9 rounded-xl text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] flex items-center justify-center transition-colors cursor-pointer flex-shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -382,7 +382,7 @@ export default function BookingModal({
                           placeholder="Enter your full name"
                           value={clientName}
                           onChange={(e) => setClientName(e.target.value)}
-                          className="w-full h-10 px-3.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] focus:border-[var(--brand-teal)] text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/60 focus:outline-none transition-colors"
+                          className="w-full h-11 sm:h-10 px-3.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] focus:border-[var(--brand-teal)] text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/60 focus:outline-none transition-colors"
                         />
                       </div>
 
@@ -396,7 +396,7 @@ export default function BookingModal({
                           placeholder="e.g. 0917 000 0000"
                           value={clientPhone}
                           onChange={(e) => setClientPhone(e.target.value)}
-                          className="w-full h-10 px-3.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] focus:border-[var(--brand-teal)] text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/60 focus:outline-none tabular-nums transition-colors"
+                          className="w-full h-11 sm:h-10 px-3.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] focus:border-[var(--brand-teal)] text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/60 focus:outline-none tabular-nums transition-colors"
                         />
                       </div>
                     </div>
@@ -411,7 +411,7 @@ export default function BookingModal({
                           placeholder="Enter email for receipt copy"
                           value={clientEmail}
                           onChange={(e) => setClientEmail(e.target.value)}
-                          className="w-full h-10 px-3.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] focus:border-[var(--brand-teal)] text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/60 focus:outline-none transition-colors"
+                          className="w-full h-11 sm:h-10 px-3.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] focus:border-[var(--brand-teal)] text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/60 focus:outline-none transition-colors"
                         />
                       </div>
 
@@ -424,7 +424,7 @@ export default function BookingModal({
                           placeholder="e.g. Need 2 rental paddles"
                           value={notes}
                           onChange={(e) => setNotes(e.target.value)}
-                          className="w-full h-10 px-3.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] focus:border-[var(--brand-teal)] text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/60 focus:outline-none transition-colors"
+                          className="w-full h-11 sm:h-10 px-3.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] focus:border-[var(--brand-teal)] text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/60 focus:outline-none transition-colors"
                         />
                       </div>
                     </div>
@@ -524,7 +524,7 @@ export default function BookingModal({
                                   <button
                                     type="button"
                                     onClick={() => copyToClipboard(settings.gcashNumber || siteConfig.contactPhone)}
-                                    className="text-xs font-semibold text-[var(--brand-teal)] hover:underline flex items-center gap-1 cursor-pointer"
+                                    className="min-h-[40px] sm:min-h-[32px] px-3 py-1.5 rounded-lg bg-[var(--brand-teal-soft)] text-xs font-bold text-[var(--brand-teal)] hover:brightness-95 flex items-center gap-1 transition-all cursor-pointer"
                                   >
                                     {copiedNumber ? (
                                       <>
@@ -564,7 +564,7 @@ export default function BookingModal({
                                 <button
                                   type="button"
                                   onClick={() => copyToClipboard(settings.gcashNumber || siteConfig.contactPhone)}
-                                  className="px-2.5 py-1 rounded-lg bg-[var(--brand-teal-soft)] text-xs font-bold text-[var(--brand-teal)] hover:brightness-95 flex items-center gap-1 transition-all cursor-pointer"
+                                  className="min-h-[40px] sm:min-h-[32px] px-3.5 py-1.5 rounded-lg bg-[var(--brand-teal-soft)] text-xs font-bold text-[var(--brand-teal)] hover:brightness-95 flex items-center gap-1.5 transition-all cursor-pointer"
                                 >
                                   {copiedNumber ? (
                                     <>

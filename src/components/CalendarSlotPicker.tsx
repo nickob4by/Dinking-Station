@@ -498,7 +498,7 @@ export default function CalendarSlotPicker({
                 type="button"
                 onClick={() => fetchBookings(false)}
                 disabled={loadingBookings}
-                className="h-9 px-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] hover:bg-[var(--bg-surface)] text-[var(--ink-primary)] font-semibold flex items-center gap-1.5 transition-all duration-200 ease-out cursor-pointer"
+                className="h-11 sm:h-9 px-3.5 sm:px-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] hover:bg-[var(--bg-surface)] text-[var(--ink-primary)] font-semibold flex items-center gap-1.5 transition-all duration-200 ease-out cursor-pointer"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loadingBookings ? 'animate-spin' : ''}`} />
                 <span>Refresh</span>
@@ -604,7 +604,7 @@ export default function CalendarSlotPicker({
                 onClick={() => handleShiftDay(-1)}
                 disabled={selectedDate <= getLocalDateString(0)}
                 aria-label="Previous day"
-                className="w-9 h-9 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] disabled:opacity-40 flex items-center justify-center text-[var(--ink-primary)] transition-colors cursor-pointer"
+                className="w-11 h-11 sm:w-9 sm:h-9 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] disabled:opacity-40 flex items-center justify-center text-[var(--ink-primary)] transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -612,7 +612,7 @@ export default function CalendarSlotPicker({
               <button
                 type="button"
                 onClick={() => setSelectedDate(getLocalDateString(0))}
-                className="h-9 px-3 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] text-xs font-semibold text-[var(--ink-primary)] transition-colors cursor-pointer"
+                className="h-11 sm:h-9 px-3.5 sm:px-3 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] text-xs font-semibold text-[var(--ink-primary)] transition-colors cursor-pointer"
               >
                 Today
               </button>
@@ -621,7 +621,7 @@ export default function CalendarSlotPicker({
                 type="button"
                 onClick={() => handleShiftDay(1)}
                 aria-label="Next day"
-                className="w-9 h-9 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] flex items-center justify-center text-[var(--ink-primary)] transition-colors cursor-pointer"
+                className="w-11 h-11 sm:w-9 sm:h-9 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] flex items-center justify-center text-[var(--ink-primary)] transition-colors cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -636,7 +636,7 @@ export default function CalendarSlotPicker({
                     if (e.target.value) setSelectedDate(e.target.value);
                   }}
                   aria-label="Choose custom date"
-                  className="h-9 px-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs font-semibold text-[var(--ink-primary)] cursor-pointer"
+                  className="h-11 sm:h-9 px-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs font-semibold text-[var(--ink-primary)] cursor-pointer"
                 />
               </div>
             </div>
@@ -764,7 +764,7 @@ export default function CalendarSlotPicker({
         )}
 
         {/* Step 4: Alerts & Hourly Time Slot Grid */}
-        <div className={`p-4 sm:p-6 space-y-4 transition-[padding] duration-200 ${selectionSummary ? 'pb-28 sm:pb-24' : ''}`}>
+        <div className={`p-4 sm:p-6 space-y-4 transition-[padding] duration-200 ${selectionSummary ? 'pb-40 sm:pb-24' : ''}`}>
           {/* Rate Legend */}
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--ink-secondary)]">
             <div className="flex flex-wrap items-center gap-4">
@@ -1041,10 +1041,11 @@ export default function CalendarSlotPicker({
                       scheduledRuleName: activePriceChange?.name
                     })
                   }
-                  className="flex-1 sm:flex-none h-12 px-6 rounded-xl bg-[var(--brand-gold)] hover:bg-[var(--brand-gold-hover)] text-[#0d253f] font-bold text-sm flex items-center justify-center gap-2 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-8px_rgba(230,176,30,0.75)] active:translate-y-0 active:scale-[0.98] cursor-pointer"
+                  className="flex-1 sm:flex-none h-12 px-4 sm:px-6 rounded-xl bg-[var(--brand-gold)] hover:bg-[var(--brand-gold-hover)] text-[#0d253f] font-bold text-sm whitespace-nowrap flex items-center justify-center gap-2 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-8px_rgba(230,176,30,0.75)] active:translate-y-0 active:scale-[0.98] cursor-pointer"
                 >
-                  <span>Continue to Checkout</span>
-                  <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+                  <span className="sm:hidden">Checkout</span>
+                  <span className="hidden sm:inline">Continue to Checkout</span>
+                  <ChevronRight className="w-4 h-4 stroke-[2.5] flex-shrink-0" />
                 </button>
               </div>
             </div>

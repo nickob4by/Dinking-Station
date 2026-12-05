@@ -487,7 +487,7 @@ export default function HomePage() {
             </div>
             <a
               href="#booking-rail"
-              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[var(--brand-teal)] hover:underline self-start sm:self-auto"
+              className="inline-flex items-center gap-1.5 py-2 -my-2 text-xs font-bold uppercase tracking-wide text-[var(--brand-teal)] hover:underline self-start sm:self-auto"
             >
               <span>Check live availability</span>
               <ArrowDown className="w-3.5 h-3.5 rotate-180" />
@@ -565,7 +565,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => setIsLookupOpen(true)}
-                  className="font-bold text-[var(--brand-teal)] hover:underline cursor-pointer"
+                  className="py-2 -my-2 font-bold text-[var(--brand-teal)] hover:underline cursor-pointer"
                 >
                   Look up booking code →
                 </button>
@@ -647,21 +647,21 @@ export default function HomePage() {
               <span className="font-display text-base font-bold uppercase tracking-wide text-[#f2c138] block">
                 Quick Links
               </span>
-              <div className="flex flex-col items-start gap-2 font-semibold text-[#cde0ec]">
-                <a href="#booking-rail" className="hover:text-white transition-colors">
+              <div className="flex flex-col items-start gap-0.5 font-semibold text-[#cde0ec]">
+                <a href="#booking-rail" className="py-2 hover:text-white transition-colors">
                   Book a Court
                 </a>
-                <a href="#club-info" className="hover:text-white transition-colors">
+                <a href="#club-info" className="py-2 hover:text-white transition-colors">
                   Rates &amp; House Info
                 </a>
                 <button
                   type="button"
                   onClick={() => setIsLookupOpen(true)}
-                  className="hover:text-white transition-colors cursor-pointer"
+                  className="py-2 hover:text-white transition-colors cursor-pointer"
                 >
                   Find Reservation
                 </button>
-                <Link href="/admin" className="hover:text-[#f2c138] transition-colors">
+                <Link href="/admin" className="py-2 hover:text-[#f2c138] transition-colors">
                   Admin Portal
                 </Link>
               </div>
