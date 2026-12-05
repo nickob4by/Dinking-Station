@@ -803,10 +803,6 @@ export default function CalendarSlotPicker({
                 <span className="w-3.5 h-3.5 rounded-xs bg-amber-100 dark:bg-amber-950 border border-amber-400 dark:border-amber-600" />
                 Closed
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-3.5 h-3.5 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-hairline)] opacity-75" />
-                Passed
-              </span>
             </div>
           </div>
 
@@ -884,9 +880,31 @@ export default function CalendarSlotPicker({
                 />
               ))}
             </div>
-          ) : (
+          ) : (() => {
+            const visibleSlots = timeSlots.filter((slot) => !isSlotInPast(slot));
+            if (visibleSlots.length === 0) {
+              return (
+                <div className="py-10 px-4 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-center space-y-3">
+                  <p className="font-display text-2xl font-bold uppercase text-[var(--ink-primary)] leading-none">
+                    All Slots for Today Have Ended
+                  </p>
+                  <p className="text-sm text-[var(--ink-secondary)] max-w-md mx-auto">
+                    Today&apos;s operating hours have passed. Jump to tomorrow to reserve your next session.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedDate(getLocalDateString(1))}
+                    className="h-11 px-5 rounded-xl bg-[var(--brand-gold)] hover:bg-[var(--brand-gold-hover)] text-[#0d253f] font-bold text-sm inline-flex items-center gap-1.5 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+                  >
+                    <span>View Tomorrow</span>
+                    <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+                  </button>
+                </div>
+              );
+            }
+            return (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
-              {timeSlots.map((slot, idx) => {
+              {visibleSlots.map((slot, idx) => {
                 const booked = isSlotBooked(slot);
                 const past = isSlotInPast(slot);
                 const closed = isSlotClosedByClosures(selectedDate, slot, closureSettings, selectedCourt?.id);
@@ -979,7 +997,8 @@ export default function CalendarSlotPicker({
                 );
               })}
             </div>
-          )}
+            );
+          })()}
         </div>
       </div>
 
