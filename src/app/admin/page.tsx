@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import {
@@ -200,6 +200,33 @@ export default function AdminPage() {
   const [proofFilter, setProofFilter] = useState<'ALL' | 'PENDING' | 'PAID' | 'CANCELLED'>('PENDING');
   const [bookingsViewMode, setBookingsViewMode] = useState<'timeline' | 'list'>('list');
   const [timelineDate, setTimelineDate] = useState<string>('');
+
+  // Scroll-immune horizontal gliding folder-tab refs & geometry (prevents sticky-header Y-axis jump)
+  const desktopTabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const mobileTabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [desktopTabRect, setDesktopTabRect] = useState<{ left: number; width: number } | null>(null);
+  const [mobileTabRect, setMobileTabRect] = useState<{ left: number; width: number } | null>(null);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const measureTabs = () => {
+      const dEl = desktopTabRefs.current[activeTab];
+      if (dEl && dEl.offsetWidth > 0) {
+        setDesktopTabRect({ left: dEl.offsetLeft, width: dEl.offsetWidth });
+      }
+      const mEl = mobileTabRefs.current[activeTab];
+      if (mEl && mEl.offsetWidth > 0) {
+        setMobileTabRect({ left: mEl.offsetLeft, width: mEl.offsetWidth });
+      }
+    };
+    measureTabs();
+    const raf = requestAnimationFrame(measureTabs);
+    window.addEventListener('resize', measureTabs);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', measureTabs);
+    };
+  }, [activeTab, isAuthenticated, bookings.length]);
   const [verifyingBooking, setVerifyingBooking] = useState<Booking | null>(null);
   const [proofActionLoading, setProofActionLoading] = useState(false);
   const [proofNotes, setProofNotes] = useState('');
@@ -2718,48 +2745,55 @@ export default function AdminPage() {
             </Link>
           </div>
 
-          {/* Center Gliding Sculpted Tab Rail (Desktop inline, flush to bottom edge) */}
+          {/* Center Gliding Sculpted Tab Rail (Desktop inline, flush to bottom edge, scroll-immune horizontal spring) */}
           <nav
             aria-label="Admin sections"
-            className="hidden xl:flex items-end gap-1 pt-2.5 flex-1 justify-center"
+            className="relative hidden xl:flex items-end gap-1 pt-2.5 flex-1 justify-center"
           >
+            {desktopTabRect && (
+              <motion.div
+                initial={false}
+                animate={{ x: desktopTabRect.left, width: desktopTabRect.width }}
+                transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                className="absolute left-0 h-12 -bottom-[1px] bg-[var(--bg-canvas)] rounded-t-[20px] z-0 pointer-events-none"
+              >
+                {/* Left concave fillet */}
+                <svg
+                  viewBox="0 0 18 18"
+                  aria-hidden="true"
+                  className="w-[18px] h-[18px] absolute -left-[17px] bottom-0 text-[var(--bg-canvas)]"
+                >
+                  <path d="M18 0 L18 18 L0 18 A18 18 0 0 0 18 0 Z" fill="currentColor" />
+                </svg>
+                {/* Right concave fillet */}
+                <svg
+                  viewBox="0 0 18 18"
+                  aria-hidden="true"
+                  className="w-[18px] h-[18px] absolute -right-[17px] bottom-0 text-[var(--bg-canvas)]"
+                >
+                  <path d="M0 0 L0 18 L18 18 A18 18 0 0 1 0 0 Z" fill="currentColor" />
+                </svg>
+              </motion.div>
+            )}
             {adminNavTabs.map((tab) => {
               const isActive = activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
+                  ref={(el) => {
+                    desktopTabRefs.current[tab.id] = el;
+                  }}
                   type="button"
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => {
+                    setActiveTab(tab.id);
+                    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+                  }}
                   className={`relative h-12 px-5 rounded-t-[20px] text-xs font-bold flex items-center gap-2 whitespace-nowrap transition-colors cursor-pointer ${
                     isActive
                       ? 'text-[var(--ink-primary)] z-10'
                       : 'text-[#c9dae8] hover:text-white hover:bg-white/8'
                   }`}
                 >
-                  {isActive && (
-                    <motion.div
-                      layoutId="admin-folder-tab-desktop"
-                      transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                      className="absolute inset-x-0 top-0 -bottom-[1px] bg-[var(--bg-canvas)] rounded-t-[20px] z-0 pointer-events-none"
-                    >
-                      {/* Left concave fillet */}
-                      <svg
-                        viewBox="0 0 18 18"
-                        aria-hidden="true"
-                        className="w-[18px] h-[18px] absolute -left-[17px] bottom-0 text-[var(--bg-canvas)]"
-                      >
-                        <path d="M18 0 L18 18 L0 18 A18 18 0 0 0 18 0 Z" fill="currentColor" />
-                      </svg>
-                      {/* Right concave fillet */}
-                      <svg
-                        viewBox="0 0 18 18"
-                        aria-hidden="true"
-                        className="w-[18px] h-[18px] absolute -right-[17px] bottom-0 text-[var(--bg-canvas)]"
-                      >
-                        <path d="M0 0 L0 18 L18 18 A18 18 0 0 1 0 0 Z" fill="currentColor" />
-                      </svg>
-                    </motion.div>
-                  )}
                   <span className="relative z-10 flex items-center gap-2">
                     <span className={isActive ? 'text-[var(--brand-teal)]' : ''}>{tab.icon}</span>
                     <span>{tab.label}</span>
@@ -2837,46 +2871,53 @@ export default function AdminPage() {
           </div>
         </div>
 
-        {/* Tablet & Mobile Gliding Sculpted Tab Rail (below 1280px, flush to bottom edge) */}
+        {/* Tablet & Mobile Gliding Sculpted Tab Rail (below 1280px, flush to bottom edge, scroll-immune horizontal spring) */}
         <nav
           aria-label="Admin sections"
-          className="xl:hidden border-t border-white/10 px-4 sm:px-6 pt-2 flex items-end gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="relative xl:hidden border-t border-white/10 px-4 sm:px-6 pt-2 flex items-end gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
+          {mobileTabRect && (
+            <motion.div
+              initial={false}
+              animate={{ x: mobileTabRect.left, width: mobileTabRect.width }}
+              transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+              className="absolute left-0 h-11 -bottom-[1px] bg-[var(--bg-canvas)] rounded-t-[18px] z-0 pointer-events-none"
+            >
+              <svg
+                viewBox="0 0 14 14"
+                aria-hidden="true"
+                className="w-[14px] h-[14px] absolute -left-[13px] bottom-0 text-[var(--bg-canvas)]"
+              >
+                <path d="M14 0 L14 14 L0 14 A14 14 0 0 0 14 0 Z" fill="currentColor" />
+              </svg>
+              <svg
+                viewBox="0 0 14 14"
+                aria-hidden="true"
+                className="w-[14px] h-[14px] absolute -right-[13px] bottom-0 text-[var(--bg-canvas)]"
+              >
+                <path d="M0 0 L0 14 L14 14 A14 14 0 0 1 0 0 Z" fill="currentColor" />
+              </svg>
+            </motion.div>
+          )}
           {adminNavTabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
+                ref={(el) => {
+                  mobileTabRefs.current[tab.id] = el;
+                }}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+                }}
                 className={`relative h-11 px-4 rounded-t-[18px] text-xs font-bold flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 transition-colors cursor-pointer ${
                   isActive
                     ? 'text-[var(--ink-primary)] z-10'
                     : 'text-[#c9dae8] hover:text-white hover:bg-white/8'
                 }`}
               >
-                {isActive && (
-                  <motion.div
-                    layoutId="admin-folder-tab-mobile"
-                    transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                    className="absolute inset-x-0 top-0 -bottom-[1px] bg-[var(--bg-canvas)] rounded-t-[18px] z-0 pointer-events-none"
-                  >
-                    <svg
-                      viewBox="0 0 14 14"
-                      aria-hidden="true"
-                      className="w-[14px] h-[14px] absolute -left-[13px] bottom-0 text-[var(--bg-canvas)]"
-                    >
-                      <path d="M14 0 L14 14 L0 14 A14 14 0 0 0 14 0 Z" fill="currentColor" />
-                    </svg>
-                    <svg
-                      viewBox="0 0 14 14"
-                      aria-hidden="true"
-                      className="w-[14px] h-[14px] absolute -right-[13px] bottom-0 text-[var(--bg-canvas)]"
-                    >
-                      <path d="M0 0 L0 14 L14 14 A14 14 0 0 1 0 0 Z" fill="currentColor" />
-                    </svg>
-                  </motion.div>
-                )}
                 <span className="relative z-10 flex items-center gap-1.5">
                   <span className={isActive ? 'text-[var(--brand-teal)]' : ''}>{tab.icon}</span>
                   <span>{tab.label}</span>
