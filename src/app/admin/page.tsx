@@ -202,7 +202,9 @@ export default function AdminPage() {
   const [timelineDate, setTimelineDate] = useState<string>('');
   const [showEarlierTimelineHours, setShowEarlierTimelineHours] = useState<boolean>(false);
 
-  // Scroll-immune horizontal gliding folder-tab refs & geometry (prevents sticky-header Y-axis jump)
+  // Scroll-immune horizontal gliding folder-tab refs & geometry (ResizeObserver keeps it pixel-locked when badges/fonts load)
+  const desktopNavRef = useRef<HTMLElement | null>(null);
+  const mobileNavRef = useRef<HTMLElement | null>(null);
   const desktopTabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const mobileTabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [desktopTabRect, setDesktopTabRect] = useState<{ left: number; width: number } | null>(null);
@@ -213,18 +215,44 @@ export default function AdminPage() {
     const measureTabs = () => {
       const dEl = desktopTabRefs.current[activeTab];
       if (dEl && dEl.offsetWidth > 0) {
-        setDesktopTabRect({ left: dEl.offsetLeft, width: dEl.offsetWidth });
+        setDesktopTabRect((prev) =>
+          prev && prev.left === dEl.offsetLeft && prev.width === dEl.offsetWidth
+            ? prev
+            : { left: dEl.offsetLeft, width: dEl.offsetWidth }
+        );
       }
       const mEl = mobileTabRefs.current[activeTab];
       if (mEl && mEl.offsetWidth > 0) {
-        setMobileTabRect({ left: mEl.offsetLeft, width: mEl.offsetWidth });
+        setMobileTabRect((prev) =>
+          prev && prev.left === mEl.offsetLeft && prev.width === mEl.offsetWidth
+            ? prev
+            : { left: mEl.offsetLeft, width: mEl.offsetWidth }
+        );
       }
     };
+
     measureTabs();
     const raf = requestAnimationFrame(measureTabs);
+    const t1 = window.setTimeout(measureTabs, 120);
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(measureTabs);
+      if (desktopNavRef.current) ro.observe(desktopNavRef.current);
+      if (mobileNavRef.current) ro.observe(mobileNavRef.current);
+      Object.values(desktopTabRefs.current).forEach((el) => el && ro?.observe(el));
+      Object.values(mobileTabRefs.current).forEach((el) => el && ro?.observe(el));
+    }
+
+    if (typeof document !== 'undefined' && 'fonts' in document) {
+      document.fonts.ready.then(measureTabs).catch(() => {});
+    }
     window.addEventListener('resize', measureTabs);
+
     return () => {
       cancelAnimationFrame(raf);
+      window.clearTimeout(t1);
+      ro?.disconnect();
       window.removeEventListener('resize', measureTabs);
     };
   }, [activeTab, isAuthenticated, bookings.length]);
@@ -2748,6 +2776,7 @@ export default function AdminPage() {
 
           {/* Center Gliding Sculpted Tab Rail (Desktop inline, flush to bottom edge, scroll-immune horizontal spring) */}
           <nav
+            ref={desktopNavRef}
             aria-label="Admin sections"
             className="relative hidden xl:flex items-end gap-1 pt-2.5 flex-1 justify-center"
           >
@@ -2874,6 +2903,7 @@ export default function AdminPage() {
 
         {/* Tablet & Mobile Gliding Sculpted Tab Rail (below 1280px, flush to bottom edge, scroll-immune horizontal spring) */}
         <nav
+          ref={mobileNavRef}
           aria-label="Admin sections"
           className="relative xl:hidden border-t border-white/10 px-4 sm:px-6 pt-2 flex items-end gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
