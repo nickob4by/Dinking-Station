@@ -132,6 +132,7 @@ import {
   ArrowLeftRight,
   CalendarRange,
   CalendarDays,
+  List,
   Users,
   Printer,
   Download,
@@ -197,6 +198,8 @@ export default function AdminPage() {
 
   // Dedicated Payment Proof Verification Center states
   const [proofFilter, setProofFilter] = useState<'ALL' | 'PENDING' | 'PAID' | 'CANCELLED'>('PENDING');
+  const [bookingsViewMode, setBookingsViewMode] = useState<'timeline' | 'list'>('list');
+  const [timelineDate, setTimelineDate] = useState<string>('');
   const [verifyingBooking, setVerifyingBooking] = useState<Booking | null>(null);
   const [proofActionLoading, setProofActionLoading] = useState(false);
   const [proofNotes, setProofNotes] = useState('');
@@ -1140,8 +1143,11 @@ export default function AdminPage() {
   };
 
   const handleQuickRestock = async (product: Product, amount: number) => {
+    const newStock = product.stock + amount;
+    if (!confirm(`Restock "${product.name}" by +${amount} units? (Stock: ${product.stock} → ${newStock})`)) {
+      return;
+    }
     try {
-      const newStock = product.stock + amount;
       const res = await fetch(`/api/products/${product.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -2568,8 +2574,42 @@ export default function AdminPage() {
 
   // Admin Dashboard
   const inactiveCourtsList = courts.filter((c) => c.isActive === 0);
+  const normalizedGcashDigits = (settingsNumber || settings?.gcashNumber || '').replace(/\D/g, '');
+  const isGcashPlaceholder =
+    !(settingsQrUrl || settings?.gcashQrUrl) &&
+    (!normalizedGcashDigits || normalizedGcashDigits === '09170000000');
+
+  const formatAdminDate = (dateStr?: string) => {
+    if (!dateStr) return 'this date';
+    const parts = dateStr.split('-').map(Number);
+    if (parts.length !== 3 || parts.some(Number.isNaN)) return dateStr;
+    return new Date(parts[0], parts[1] - 1, parts[2]).toLocaleDateString('en-US', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    });
+  };
+
+  // Real-time overlap check for the Add Booking modal
+  const addBookingConflict = (() => {
+    if (!isAddBookingModalOpen || addBookingType !== 'STANDARD' || !addCourtId || !addBookingDate) return null;
+    const newStart = parseTimeToMinutes(addStartTime);
+    const newEnd = parseTimeToMinutes(addEndTime);
+    if (newStart === null || newEnd === null || newEnd <= newStart) return null;
+    return bookings.find((b) => {
+      if (b.bookingStatus === 'CANCELLED' || b.bookingType === 'OPEN_PLAY') return false;
+      if (b.courtId !== addCourtId || b.bookingDate !== addBookingDate) return false;
+      const bStart = parseTimeToMinutes(b.startTime);
+      const bEnd = parseTimeToMinutes(b.endTime);
+      if (bStart === null || bEnd === null) return false;
+      return newStart < bEnd && newEnd > bStart;
+    }) || null;
+  })();
+
   const urgentAlertsCount =
     (pendingProofsCount > 0 ? 1 : 0) +
+    (isGcashPlaceholder ? 1 : 0) +
     (lowStockCount > 0 ? 1 : 0) +
     (analyticsPendingCashCourt > 0 ? 1 : 0) +
     (settingsIsBookingDisabled || inactiveCourtsList.length > 0 ? 1 : 0);
@@ -2914,6 +2954,34 @@ export default function AdminPage() {
           {/* Actionable Alerts Rail */}
           {urgentAlertsCount > 0 ? (
             <section aria-label="Operational alerts" className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+              {isGcashPlaceholder && (
+                <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/35 border border-amber-400/70 dark:border-amber-600/50 flex items-center justify-between gap-3">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-amber-500 text-[#0d253f] flex items-center justify-center flex-shrink-0">
+                      <QrCode className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-amber-950 dark:text-amber-200">
+                        GCash payment destination not set
+                      </p>
+                      <p className="text-xs text-amber-800/90 dark:text-amber-300/85 mt-0.5 truncate">
+                        Placeholder number (0917-000-0000) &amp; no QR code uploaded yet.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSettingsSection('payments');
+                      setActiveTab('settings');
+                    }}
+                    className="h-9 px-3.5 rounded-xl bg-[#0d253f] text-[#f7f4ec] hover:opacity-90 text-xs font-bold flex-shrink-0 cursor-pointer transition-opacity"
+                  >
+                    Set Up
+                  </button>
+                </div>
+              )}
+
               {pendingProofsCount > 0 && (
                 <div className="p-4 rounded-2xl bg-[var(--brand-gold-soft)] border border-[var(--brand-gold)]/50 flex items-center justify-between gap-3">
                   <div className="flex items-start gap-3 min-w-0">
@@ -3632,17 +3700,32 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setBookingTypeFilter('STANDARD');
-                    setActiveTab('bookings');
-                  }}
-                  className="h-9 px-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] text-xs font-semibold text-[var(--ink-primary)] flex items-center gap-1 transition-colors cursor-pointer flex-shrink-0"
-                >
-                  <span>View All</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
+                <div className="flex items-center gap-2 flex-shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTimelineDate(todayStr || '');
+                      setBookingsViewMode('timeline');
+                      setActiveTab('bookings');
+                    }}
+                    className="h-9 px-3 rounded-xl bg-[var(--brand-teal-soft)] border border-[var(--brand-teal)]/40 hover:border-[var(--brand-teal)] text-xs font-bold text-[var(--brand-teal)] flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <CalendarRange className="w-3.5 h-3.5" />
+                    <span>Timeline</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBookingTypeFilter('STANDARD');
+                      setBookingsViewMode('list');
+                      setActiveTab('bookings');
+                    }}
+                    className="h-9 px-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] text-xs font-semibold text-[var(--ink-primary)] flex items-center gap-1 transition-colors cursor-pointer"
+                  >
+                    <span>View All</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
 
               {upcomingBookings.length === 0 ? (
@@ -3671,7 +3754,7 @@ export default function AdminPage() {
                         <div className="min-w-0 space-y-1">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="font-display text-base font-extrabold text-[var(--ink-primary)] tabular-nums leading-none">
-                              {formatTime12h(b.startTime)} to {formatTime12h(b.endTime)}
+                              {formatTime12h(b.startTime)} – {formatTime12h(b.endTime)}
                             </span>
                             <span
                               className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${
@@ -3680,7 +3763,7 @@ export default function AdminPage() {
                                   : 'bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--ink-muted)]'
                               }`}
                             >
-                              {isTodayBooking ? 'Today' : b.bookingDate}
+                              {isTodayBooking ? 'Today' : formatAdminDate(b.bookingDate)}
                             </span>
                             <span className="text-xs font-semibold text-[var(--brand-teal)] truncate">
                               {b.courtName || b.courtId}
@@ -3844,50 +3927,274 @@ export default function AdminPage() {
         {/* TAB 1: BOOKINGS */}
         {activeTab === 'bookings' && (
           <div className="space-y-4">
-            {/* Category Filter Tabs */}
-            <div className="flex flex-wrap items-center gap-2 pb-1">
-              <button
-                type="button"
-                onClick={() => setBookingTypeFilter('ALL')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  bookingTypeFilter === 'ALL'
-                    ? 'bg-lime-500 text-slate-950 shadow-sm'
-                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800'
-                }`}
-              >
-                All Bookings ({bookings.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setBookingTypeFilter('STANDARD')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  bookingTypeFilter === 'STANDARD'
-                    ? 'bg-lime-500 text-slate-950 shadow-sm'
-                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800'
-                }`}
-              >
-                Regular Hourly Courts ({bookings.filter((b) => b.bookingType !== 'OPEN_PLAY').length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setBookingTypeFilter('OPEN_PLAY')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                  bookingTypeFilter === 'OPEN_PLAY'
-                    ? 'bg-lime-500 text-slate-950 shadow-sm'
-                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800'
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Morning Open Play Passes ({bookings.filter((b) => b.bookingType === 'OPEN_PLAY').length})</span>
-              </button>
+            {/* Category Filter Tabs + Timeline/List View Toggle */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setBookingTypeFilter('ALL')}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    bookingTypeFilter === 'ALL'
+                      ? 'bg-lime-500 text-slate-950 shadow-sm'
+                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800'
+                  }`}
+                >
+                  All Bookings ({bookings.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBookingTypeFilter('STANDARD')}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    bookingTypeFilter === 'STANDARD'
+                      ? 'bg-lime-500 text-slate-950 shadow-sm'
+                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800'
+                  }`}
+                >
+                  Regular Hourly Courts ({bookings.filter((b) => b.bookingType !== 'OPEN_PLAY').length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBookingTypeFilter('OPEN_PLAY')}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                    bookingTypeFilter === 'OPEN_PLAY'
+                      ? 'bg-lime-500 text-slate-950 shadow-sm'
+                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800'
+                  }`}
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Morning Open Play Passes ({bookings.filter((b) => b.bookingType === 'OPEN_PLAY').length})</span>
+                </button>
+              </div>
+
+              {/* View Mode Switcher: Timeline vs List */}
+              <div className="inline-flex items-center p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setBookingsViewMode('timeline')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
+                    bookingsViewMode === 'timeline'
+                      ? 'bg-[#0d253f] text-[#f7f4ec] shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
+                  }`}
+                >
+                  <CalendarRange className="w-3.5 h-3.5" />
+                  <span>Court Timeline</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBookingsViewMode('list')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
+                    bookingsViewMode === 'list'
+                      ? 'bg-[#0d253f] text-[#f7f4ec] shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
+                  }`}
+                >
+                  <List className="w-3.5 h-3.5" />
+                  <span>Bookings List</span>
+                </button>
+              </div>
             </div>
 
-            {/* MORNING OPEN PLAY DAILY ROSTER CARD (Compact 1-line bar when 0 players on All/Standard view) */}
+            {/* COURT-BY-TIME DAY TIMELINE VIEW */}
+            {bookingsViewMode === 'timeline' && (() => {
+              const activeDate = timelineDate || todayStr || new Date().toISOString().slice(0, 10);
+              const openH = parseInt((settings?.courtOpenTime || '06:00').split(':')[0], 10) || 6;
+              const closeRaw = settings?.courtCloseTime || '23:00';
+              const closeH = closeRaw === '24:00' ? 24 : (parseInt(closeRaw.split(':')[0], 10) || 23);
+              const hours: string[] = [];
+              for (let h = openH; h < closeH; h++) {
+                hours.push(`${String(h).padStart(2, '0')}:00`);
+              }
+
+              const shiftTimelineDay = (delta: number) => {
+                const [y, m, d] = activeDate.split('-').map(Number);
+                const dt = new Date(y, m - 1, d);
+                dt.setDate(dt.getDate() + delta);
+                setTimelineDate(
+                  `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`
+                );
+              };
+
+              const dayBookings = bookings.filter(
+                (b) => b.bookingDate === activeDate && b.bookingStatus !== 'CANCELLED' && b.bookingType !== 'OPEN_PLAY'
+              );
+
+              const openPlayStartH = parseInt((settingsOpenPlayStartTime || settings?.openPlayStartTime || '06:00').split(':')[0], 10);
+              const openPlayEndH = parseInt((settingsOpenPlayEndTime || settings?.openPlayEndTime || '11:00').split(':')[0], 10);
+
+              return (
+                <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl overflow-hidden shadow-xs">
+                  {/* Timeline Header */}
+                  <div className="p-4 sm:px-5 border-b border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-9 h-9 rounded-xl bg-[var(--brand-teal-soft)] text-[var(--brand-teal)] flex items-center justify-center flex-shrink-0">
+                        <CalendarRange className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <h3 className="font-display text-xl font-extrabold uppercase tracking-tight text-[var(--ink-primary)] leading-none">
+                          Court Schedule Timeline
+                        </h3>
+                        <p className="text-xs text-[var(--ink-muted)] mt-0.5">
+                          {formatAdminDate(activeDate)} · Click any open slot to create a walk-in booking.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => shiftTimelineDay(-1)}
+                        aria-label="Previous day"
+                        className="w-8 h-8 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] flex items-center justify-center text-[var(--ink-primary)] cursor-pointer transition-colors"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTimelineDate(todayStr || '')}
+                        className="h-8 px-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] text-xs font-bold text-[var(--ink-primary)] cursor-pointer transition-colors"
+                      >
+                        Today
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => shiftTimelineDay(1)}
+                        aria-label="Next day"
+                        className="w-8 h-8 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] hover:border-[var(--brand-teal)] flex items-center justify-center text-[var(--ink-primary)] cursor-pointer transition-colors"
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                      <input
+                        type="date"
+                        value={activeDate}
+                        onChange={(e) => setTimelineDate(e.target.value)}
+                        aria-label="Select timeline date"
+                        className="h-8 px-2.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-xs font-semibold text-[var(--ink-primary)] [color-scheme:light] dark:[color-scheme:dark]"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Timeline Grid */}
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse min-w-[600px]">
+                      <thead>
+                        <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/80 text-xs">
+                          <th className="py-2.5 px-4 w-28 font-bold text-[var(--ink-muted)] uppercase tracking-wider">
+                            Time
+                          </th>
+                          {courts.map((c) => (
+                            <th key={c.id} className="py-2.5 px-3 font-bold text-[var(--ink-primary)]">
+                              <div className="flex items-center justify-between gap-2">
+                                <span>{c.name}</span>
+                                {c.isActive === 0 && (
+                                  <span className="px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[10px] font-bold">
+                                    Maintenance
+                                  </span>
+                                )}
+                              </div>
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[var(--border-hairline)]/70 text-xs">
+                        {hours.map((slot) => {
+                          const slotH = parseInt(slot.split(':')[0], 10);
+                          const nextSlot = slotH === 23 ? '24:00' : `${String(slotH + 1).padStart(2, '0')}:00`;
+                          const inOpenPlay = settingsOpenPlayEnabled && slotH >= openPlayStartH && slotH < openPlayEndH;
+
+                          return (
+                            <tr key={slot} className="hover:bg-[var(--bg-canvas)]/40 transition-colors">
+                              <td className="py-2 px-4 font-bold text-[var(--ink-secondary)] tabular-nums whitespace-nowrap align-middle">
+                                {formatTime12h(slot)}
+                              </td>
+                              {courts.map((court) => {
+                                const booking = dayBookings.find((b) => {
+                                  if (b.courtId !== court.id) return false;
+                                  const bStart = parseInt((b.startTime || '0').split(':')[0], 10);
+                                  const bEnd = b.endTime === '24:00' ? 24 : parseInt((b.endTime || '0').split(':')[0], 10);
+                                  return slotH >= bStart && slotH < bEnd;
+                                });
+
+                                if (booking) {
+                                  const isPaid = booking.paymentStatus === 'PAID';
+                                  return (
+                                    <td key={court.id} className="py-1.5 px-3 align-middle">
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setSearchQuery(booking.bookingCode);
+                                          setBookingsViewMode('list');
+                                        }}
+                                        className={`w-full text-left px-3 py-2 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                                          isPaid
+                                            ? 'bg-[var(--brand-teal-soft)] border-[var(--brand-teal)]/50 hover:border-[var(--brand-teal)] text-[var(--ink-primary)]'
+                                            : 'bg-amber-50 dark:bg-amber-950/35 border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-200'
+                                        }`}
+                                      >
+                                        <div className="min-w-0">
+                                          <span className="font-bold block truncate">{booking.clientName}</span>
+                                          <span className="text-[11px] opacity-80 tabular-nums">
+                                            {booking.bookingCode} · {booking.paymentMethod} · {isPaid ? 'Paid' : 'Pending'}
+                                          </span>
+                                        </div>
+                                        <span className="font-bold tabular-nums flex-shrink-0">
+                                          ₱{(booking.totalAmount || 0).toLocaleString()}
+                                        </span>
+                                      </button>
+                                    </td>
+                                  );
+                                }
+
+                                if (inOpenPlay) {
+                                  return (
+                                    <td key={court.id} className="py-1.5 px-3 align-middle">
+                                      <div className="px-3 py-2 rounded-xl bg-[var(--brand-teal-soft)]/50 border border-dashed border-[var(--brand-teal)]/40 text-[var(--brand-teal)] font-semibold">
+                                        Morning Open Play ({openPlayStartLabel} – {openPlayEndLabel})
+                                      </div>
+                                    </td>
+                                  );
+                                }
+
+                                return (
+                                  <td key={court.id} className="py-1.5 px-3 align-middle">
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setAddBookingType('STANDARD');
+                                        setAddCourtId(court.id);
+                                        setAddBookingDate(activeDate);
+                                        setAddStartTime(slot);
+                                        setAddEndTime(nextSlot);
+                                        setAddBookingError('');
+                                        setIsAddBookingModalOpen(true);
+                                      }}
+                                      className="w-full text-left px-3 py-2 rounded-xl border border-dashed border-[var(--border-hairline)] hover:border-[var(--brand-teal)] hover:bg-[var(--brand-teal-soft)]/30 text-[var(--ink-muted)] hover:text-[var(--brand-teal)] font-medium transition-colors cursor-pointer flex items-center justify-between"
+                                    >
+                                      <span>Open</span>
+                                      <span className="text-[11px] font-bold">+ Book</span>
+                                    </button>
+                                  </td>
+                                );
+                              })}
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* MORNING OPEN PLAY DAILY ROSTER CARD (Hidden on All/Regular when Open Play is disabled & 0 players) */}
             {(() => {
               const targetDate = rosterDate || todayStr || '';
               const openPlayBookings = bookings.filter(
                 (b) => b.bookingType === 'OPEN_PLAY' && (!targetDate || b.bookingDate === targetDate) && b.bookingStatus !== 'CANCELLED'
               );
+              if (!settingsOpenPlayEnabled && bookingTypeFilter !== 'OPEN_PLAY' && openPlayBookings.length === 0) {
+                return null;
+              }
               const capacity = Number(settings?.openPlayCapacity || 16);
               const spotsLeft = Math.max(0, capacity - openPlayBookings.length);
               const totalRevenue = openPlayBookings.reduce((sum, b) => sum + (b.totalAmount || 0), 0);
@@ -3901,7 +4208,7 @@ export default function AdminPage() {
                         <Users className="w-4 h-4 text-lime-700 dark:text-lime-400" />
                         Morning Open Play Roster
                       </span>
-                      <span className="text-slate-500 dark:text-slate-400">5:00 AM - 11:00 AM</span>
+                      <span className="text-slate-500 dark:text-slate-400">{openPlayStartLabel} – {openPlayEndLabel}</span>
                       <span className="text-slate-700 dark:text-slate-300 font-medium">
                         0 / {capacity} players ({spotsLeft} spots open)
                       </span>
@@ -3934,9 +4241,14 @@ export default function AdminPage() {
                       <h3 className="text-sm sm:text-base font-bold text-slate-950 dark:text-white flex items-center gap-2">
                         <Users className="w-4 h-4 text-lime-700 dark:text-lime-400" />
                         <span>Morning Open Play Daily Roster</span>
+                        {!settingsOpenPlayEnabled && (
+                          <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[10px] font-bold uppercase">
+                            Disabled in Settings
+                          </span>
+                        )}
                       </h3>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Registered players for the 5:00 AM - 11:00 AM unlimited morning session.
+                        Registered players for the {openPlayStartLabel} – {openPlayEndLabel} unlimited morning session.
                       </p>
                     </div>
 
@@ -3994,7 +4306,7 @@ export default function AdminPage() {
                         Session hours
                       </span>
                       <span className="text-sm font-semibold text-slate-800 dark:text-slate-200 mt-0.5 block">
-                        5:00 AM - 11:00 AM
+                        {openPlayStartLabel} – {openPlayEndLabel}
                       </span>
                     </div>
                   </div>
@@ -4002,8 +4314,8 @@ export default function AdminPage() {
                   {/* Players List Table */}
                   <div className="mt-2 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col">
                     {openPlayBookings.length === 0 ? (
-                      <div className="p-5 text-center text-slate-400 dark:text-slate-500 text-xs">
-                        No players registered for Morning Open Play on {targetDate || 'this date'} yet.
+                      <div className="p-5 text-center text-slate-500 dark:text-slate-400 text-xs">
+                        {`No players registered for Morning Open Play on ${formatAdminDate(targetDate)} yet.`}
                       </div>
                     ) : (
                       <div className="overflow-x-auto overflow-y-auto max-h-[360px] custom-scrollbar">
@@ -4509,7 +4821,9 @@ export default function AdminPage() {
                   No payment proofs in this queue
                 </h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
-                  {proofFilter === 'PENDING'
+                  {bookings.filter((b) => b.paymentMethod === 'GCASH' || Boolean(b.receiptUrl)).length === 0
+                    ? 'No GCash payment proofs have been submitted yet.'
+                    : proofFilter === 'PENDING'
                     ? 'All submitted GCash payments have been reviewed and verified.'
                     : 'No receipts match the selected filter category.'}
                 </p>
@@ -9006,34 +9320,36 @@ export default function AdminPage() {
 
       {/* Add Booking Modal (Universal Manual Entry: Past, Present, Future) */}
       {isAddBookingModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 max-h-[92dvh]">
-            {/* Modal Header */}
-            <div className="flex-shrink-0 flex items-center justify-between pb-3 sm:pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="relative w-full max-w-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 max-h-[90dvh]">
+            {/* Sticky Modal Header */}
+            <div className="flex-shrink-0 px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-lime-500/15 text-lime-600 dark:text-lime-400 flex items-center justify-center">
                   <Plus className="w-4 h-4 stroke-[3]" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-950 dark:text-white">
+                  <h3 className="text-base font-bold text-slate-950 dark:text-white leading-tight">
                     Add Booking
                   </h3>
                   <p className="text-[11px] text-slate-500">
-                    Manual entry for past sessions, walk-ins, or reservations
+                    Walk-in, phone, or manual reservation entry
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsAddBookingModalOpen(false)}
+                aria-label="Close add booking modal"
                 className="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Modal Form */}
-            <form onSubmit={handleCreateManualBooking} className="flex-1 overflow-y-auto mt-4 space-y-4 pr-1 scrollbar-thin">
+            {/* Modal Form with Scrollable Body + Always-Visible Sticky Footer */}
+            <form onSubmit={handleCreateManualBooking} className="flex-1 flex flex-col min-h-0 overflow-hidden">
+              <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3.5 custom-scrollbar">
               {/* Type Switcher */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
@@ -9066,10 +9382,10 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              {/* Court & Date Row */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Court (Full width so name never truncates) & Date Row */}
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
                 {addBookingType === 'STANDARD' ? (
-                  <div>
+                  <div className="sm:col-span-7">
                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                       Court <span className="text-rose-500">*</span>
                     </label>
@@ -9077,27 +9393,27 @@ export default function AdminPage() {
                       value={addCourtId}
                       onChange={(e) => setAddCourtId(e.target.value)}
                       required
-                      className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-xs sm:text-sm font-semibold focus:outline-none focus:border-lime-500"
+                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-xs sm:text-sm font-semibold focus:outline-none focus:border-lime-500"
                     >
                       {courts.map((court) => (
                         <option key={court.id} value={court.id}>
-                          {court.name} (₱{court.hourlyRate}/hr)
+                          {court.name} — ₱{court.hourlyRate}/hr
                         </option>
                       ))}
                     </select>
                   </div>
                 ) : (
-                  <div>
+                  <div className="sm:col-span-7">
                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                       Session Window
                     </label>
-                    <div className="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-medium">
-                      All Courts ({settings?.openPlayStartTime || '05:00'} – {settings?.openPlayEndTime || '11:00'})
+                    <div className="px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-medium">
+                      All Courts ({openPlayStartLabel} – {openPlayEndLabel})
                     </div>
                   </div>
                 )}
 
-                <div>
+                <div className="sm:col-span-5">
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Booking Date <span className="text-rose-500">*</span>
                   </label>
@@ -9106,11 +9422,20 @@ export default function AdminPage() {
                     required
                     value={addBookingDate}
                     onChange={(e) => setAddBookingDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-xs sm:text-sm font-semibold focus:outline-none focus:border-lime-500"
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-xs sm:text-sm font-semibold focus:outline-none focus:border-lime-500"
                   />
-                  <p className="text-[10px] text-slate-400 mt-1">Allows any date: past dates, today, or future</p>
                 </div>
               </div>
+
+              {/* Real-Time Slot Overlap Conflict Warning */}
+              {addBookingConflict && (
+                <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-400/70 dark:border-amber-600/60 text-amber-950 dark:text-amber-200 text-xs font-semibold flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+                  <span>
+                    Slot conflict: overlaps with {addBookingConflict.clientName} ({addBookingConflict.bookingCode}, {formatTime12h(addBookingConflict.startTime)} – {formatTime12h(addBookingConflict.endTime)}).
+                  </span>
+                </div>
+              )}
 
               {/* Time Window (for Standard Court Rentals) */}
               {addBookingType === 'STANDARD' && (
@@ -9382,24 +9707,35 @@ export default function AdminPage() {
                   <span>{addBookingError}</span>
                 </div>
               )}
+              </div>
 
-              {/* Modal Footer Actions */}
-              <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex gap-2 justify-end">
-                <button
-                  type="button"
-                  onClick={() => setIsAddBookingModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={addBookingSubmitting}
-                  className="px-5 py-2.5 rounded-xl bg-lime-500 hover:bg-lime-400 text-slate-950 font-black text-xs shadow-md shadow-lime-500/20 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
-                >
-                  <Plus className="w-4 h-4 stroke-[3]" />
-                  <span>{addBookingSubmitting ? 'Creating Booking...' : 'Add Booking'}</span>
-                </button>
+              {/* Sticky Modal Footer — Live Total + Actions Always Visible */}
+              <div className="flex-shrink-0 px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-3">
+                <div>
+                  <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block leading-tight">
+                    Total Due
+                  </span>
+                  <span className="font-display text-2xl font-extrabold text-slate-950 dark:text-white tabular-nums leading-none">
+                    ₱{addBookingFinalAmount.toLocaleString()}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsAddBookingModalOpen(false)}
+                    className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={addBookingSubmitting || Boolean(addBookingConflict)}
+                    className="px-5 py-2.5 rounded-xl bg-lime-500 hover:bg-lime-400 text-slate-950 font-black text-xs shadow-md shadow-lime-500/20 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
+                  >
+                    <Plus className="w-4 h-4 stroke-[3]" />
+                    <span>{addBookingSubmitting ? 'Creating...' : 'Add Booking'}</span>
+                  </button>
+                </div>
               </div>
             </form>
           </div>
