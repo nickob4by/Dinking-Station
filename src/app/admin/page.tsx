@@ -350,8 +350,8 @@ export default function AdminPage() {
   const [priceChangeFormOpenPlayPrice, setPriceChangeFormOpenPlayPrice] = useState<string>('');
 
   // Morning Open Play states
-  const [settingsOpenPlayEnabled, setSettingsOpenPlayEnabled] = useState(true);
-  const [settingsOpenPlayStartTime, setSettingsOpenPlayStartTime] = useState('05:00');
+  const [settingsOpenPlayEnabled, setSettingsOpenPlayEnabled] = useState(false);
+  const [settingsOpenPlayStartTime, setSettingsOpenPlayStartTime] = useState('06:00');
   const [settingsOpenPlayEndTime, setSettingsOpenPlayEndTime] = useState('11:00');
   const [settingsOpenPlayPrice, setSettingsOpenPlayPrice] = useState('130');
   const [settingsOpenPlayCapacity, setSettingsOpenPlayCapacity] = useState('16');
@@ -2308,19 +2308,19 @@ export default function AdminPage() {
   // Chart Series generator (Responsive for mobile screens)
   const chartDays: Array<{ label: string; mobileLabel: string; dateStr: string; courtRev: number; storeRev: number; total: number }> = [];
   if (timeFilter === 'TODAY' || timeFilter === 'DATE') {
-    // 5 intervals for the specific day
+    // 5 contiguous intervals covering 6:00 AM – 12:00 AM with zero gaps
     const intervals = [
-      { label: '6AM-9AM', mobileLabel: '6-9a', startH: 6, endH: 9 },
-      { label: '10AM-1PM', mobileLabel: '10-1p', startH: 10, endH: 13 },
-      { label: '2PM-5PM', mobileLabel: '2-5p', startH: 14, endH: 17 },
-      { label: '6PM-9PM', mobileLabel: '6-9p', startH: 18, endH: 21 },
-      { label: '10PM-12AM', mobileLabel: '10-12a', startH: 22, endH: 24 }
+      { label: '6AM–10AM', mobileLabel: '6–10a', startH: 6, endH: 10 },
+      { label: '10AM–2PM', mobileLabel: '10–2p', startH: 10, endH: 14 },
+      { label: '2PM–6PM', mobileLabel: '2–6p', startH: 14, endH: 18 },
+      { label: '6PM–10PM', mobileLabel: '6–10p', startH: 18, endH: 22 },
+      { label: '10PM–12AM', mobileLabel: '10–12a', startH: 22, endH: 24 }
     ];
     intervals.forEach(({ label, mobileLabel, startH, endH }) => {
       const cRev = analyticsBookings
         .filter((b) => {
           const h = parseInt((b.startTime || '0').split(':')[0], 10);
-          return h >= startH && h <= endH;
+          return h >= startH && h < endH;
         })
         .reduce((sum, b) => sum + Number(b.totalAmount || 0), 0);
 
@@ -2329,7 +2329,7 @@ export default function AdminPage() {
           if (!o.createdAt) return false;
           const timePart = o.createdAt.split('T')[1] || '';
           const h = parseInt(timePart.split(':')[0] || '0', 10);
-          return h >= startH && h <= endH;
+          return h >= startH && h < endH;
         })
         .reduce((sum, o) => sum + Number(o.totalAmount || 0), 0);
 
@@ -4101,10 +4101,14 @@ export default function AdminPage() {
                           const slotH = parseInt(slot.split(':')[0], 10);
                           const nextSlot = slotH === 23 ? '24:00' : `${String(slotH + 1).padStart(2, '0')}:00`;
                           const inOpenPlay = settingsOpenPlayEnabled && slotH >= openPlayStartH && slotH < openPlayEndH;
+                          const nowHour = new Date().getHours();
+                          const isPassedSlot =
+                            Boolean(todayStr) &&
+                            (activeDate < todayStr || (activeDate === todayStr && slotH < nowHour));
 
                           return (
                             <tr key={slot} className="hover:bg-[var(--bg-canvas)]/40 transition-colors">
-                              <td className="py-2 px-4 font-bold text-[var(--ink-secondary)] tabular-nums whitespace-nowrap align-middle">
+                              <td className={`py-2 px-4 font-bold tabular-nums whitespace-nowrap align-middle ${isPassedSlot ? 'text-[var(--ink-muted)] line-through opacity-70' : 'text-[var(--ink-secondary)]'}`}>
                                 {formatTime12h(slot)}
                               </td>
                               {courts.map((court) => {
@@ -4168,10 +4172,14 @@ export default function AdminPage() {
                                         setAddBookingError('');
                                         setIsAddBookingModalOpen(true);
                                       }}
-                                      className="w-full text-left px-3 py-2 rounded-xl border border-dashed border-[var(--border-hairline)] hover:border-[var(--brand-teal)] hover:bg-[var(--brand-teal-soft)]/30 text-[var(--ink-muted)] hover:text-[var(--brand-teal)] font-medium transition-colors cursor-pointer flex items-center justify-between"
+                                      className={`w-full text-left px-3 py-2 rounded-xl border border-dashed font-medium transition-colors cursor-pointer flex items-center justify-between ${
+                                        isPassedSlot
+                                          ? 'border-transparent bg-[var(--bg-subtle)]/55 text-[var(--ink-muted)] opacity-65 hover:opacity-100 hover:border-[var(--border-strong)]'
+                                          : 'border-[var(--border-hairline)] hover:border-[var(--brand-teal)] hover:bg-[var(--brand-teal-soft)]/30 text-[var(--ink-muted)] hover:text-[var(--brand-teal)]'
+                                      }`}
                                     >
-                                      <span>Open</span>
-                                      <span className="text-[11px] font-bold">+ Book</span>
+                                      <span>{isPassedSlot ? 'Passed' : 'Open'}</span>
+                                      <span className="text-[11px] font-bold">{isPassedSlot ? '+ Log past' : '+ Book'}</span>
                                     </button>
                                   </td>
                                 );
@@ -5064,7 +5072,9 @@ export default function AdminPage() {
                   {/* Category Filter Chips & Search */}
                   <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
                     <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                      {['ALL', 'DRINKS', 'BALLS_GEAR', 'RENTALS', 'SNACKS'].map((cat) => (
+                      {['ALL', 'DRINKS', 'BALLS_GEAR', 'RENTALS', 'SNACKS']
+                        .filter((cat) => cat === 'ALL' || products.some((p) => p.isActive === 1 && p.category === cat))
+                        .map((cat) => (
                         <button
                           key={cat}
                           type="button"
@@ -5588,9 +5598,11 @@ export default function AdminPage() {
                     <span>
                       Showing <strong className="text-slate-700 dark:text-slate-200">{filteredInventoryProducts.length}</strong> product{filteredInventoryProducts.length === 1 ? '' : 's'}
                     </span>
-                    <span className="text-[10px] text-slate-400 dark:text-slate-500 hidden sm:inline">
-                      Scroll to view all items
-                    </span>
+                    {filteredInventoryProducts.length > 6 && (
+                      <span className="text-[10px] text-slate-400 dark:text-slate-500 hidden sm:inline">
+                        Scroll to view all items
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
@@ -9433,6 +9445,36 @@ export default function AdminPage() {
                   <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
                   <span>
                     Slot conflict: overlaps with {addBookingConflict.clientName} ({addBookingConflict.bookingCode}, {formatTime12h(addBookingConflict.startTime)} – {formatTime12h(addBookingConflict.endTime)}).
+                  </span>
+                </div>
+              )}
+
+              {/* Out-of-Operating-Hours Warning (Standard) */}
+              {addBookingType === 'STANDARD' && (() => {
+                const openMin = parseTimeToMinutes(settings?.courtOpenTime || '06:00') ?? 360;
+                const closeRaw = settings?.courtCloseTime || '23:00';
+                const closeMin = closeRaw === '24:00' ? 1440 : (parseTimeToMinutes(closeRaw) ?? 1380);
+                const sMin = parseTimeToMinutes(addStartTime);
+                const eMin = addEndTime === '24:00' ? 1440 : parseTimeToMinutes(addEndTime);
+                const isOutsideHours =
+                  sMin !== null && eMin !== null && (sMin < openMin || eMin > closeMin);
+                if (!isOutsideHours) return null;
+                return (
+                  <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/35 border border-amber-300/80 dark:border-amber-700/60 text-amber-900 dark:text-amber-200 text-xs font-medium flex items-start gap-2">
+                    <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+                    <span>
+                      Selected time is outside club operating hours ({formatTime12h(settings?.courtOpenTime || '06:00')} – {formatTime12h(closeRaw)}). You can still save as a manual admin override.
+                    </span>
+                  </div>
+                );
+              })()}
+
+              {/* Open Play Disabled Warning */}
+              {addBookingType === 'OPEN_PLAY' && !settingsOpenPlayEnabled && (
+                <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/35 border border-amber-300/80 dark:border-amber-700/60 text-amber-900 dark:text-amber-200 text-xs font-medium flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+                  <span>
+                    Morning Open Play is currently <strong>disabled</strong> in Settings. Players cannot book Open Play passes online until you enable it under Settings → Morning Open Play.
                   </span>
                 </div>
               )}

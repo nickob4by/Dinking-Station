@@ -120,6 +120,7 @@ export default function CalendarSlotPicker({
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [fetchError, setFetchError] = useState('');
   const [selectedSlots, setSelectedSlots] = useState<string[]>([]);
+  const [slotNotice, setSlotNotice] = useState<string>('');
   const [lastRefreshed, setLastRefreshed] = useState<string>('');
   const [openTime, setOpenTime] = useState<string>(initialOpenTime || '06:00');
   const [closeTime, setCloseTime] = useState<string>(initialCloseTime || '23:00');
@@ -387,12 +388,13 @@ export default function CalendarSlotPicker({
     return false;
   };
 
-  // Toggle consecutive hourly slots cleanly
+  // Toggle consecutive hourly slots cleanly (never silently bridge non-adjacent gaps)
   const handleSlotClick = (slot: string) => {
     if (isSlotUnavailable(slot)) return;
 
     const idx = timeSlots.indexOf(slot);
     if (idx === -1) return;
+    setSlotNotice('');
 
     if (selectedSlots.length === 0) {
       setSelectedSlots([slot]);
@@ -411,9 +413,7 @@ export default function CalendarSlotPicker({
 
     // If clicking an already-selected edge, shrink; if inside, reset to that single slot
     if (selectedSlots.includes(slot)) {
-      if (idx === minIdx) {
-        setSelectedSlots(selectedSlots.filter((s) => s !== slot));
-      } else if (idx === maxIdx) {
+      if (idx === minIdx || idx === maxIdx) {
         setSelectedSlots(selectedSlots.filter((s) => s !== slot));
       } else {
         setSelectedSlots([slot]);
@@ -421,17 +421,16 @@ export default function CalendarSlotPicker({
       return;
     }
 
-    // Attempt to span from min..idx or idx..max if all intermediate slots are available
-    const rangeStart = Math.min(minIdx, idx);
-    const rangeEnd = Math.max(maxIdx, idx);
-    const candidateRange = timeSlots.slice(rangeStart, rangeEnd + 1);
-    const hasBlockedInRange = candidateRange.some((s) => isSlotUnavailable(s));
-
-    if (hasBlockedInRange) {
-      // Start fresh from the newly clicked slot
-      setSelectedSlots([slot]);
+    // Only extend when tapping an immediately adjacent hour; otherwise start a fresh selection with clear feedback
+    if (idx === minIdx - 1 || idx === maxIdx + 1) {
+      const rangeStart = Math.min(minIdx, idx);
+      const rangeEnd = Math.max(maxIdx, idx);
+      setSelectedSlots(timeSlots.slice(rangeStart, rangeEnd + 1));
     } else {
-      setSelectedSlots(candidateRange);
+      setSelectedSlots([slot]);
+      setSlotNotice(
+        `Bookings require consecutive hours — started a new selection at ${formatTime12h(slot)}. Tap adjacent hours to extend.`
+      );
     }
   };
 
@@ -794,10 +793,12 @@ export default function CalendarSlotPicker({
                 <span className="w-3.5 h-3.5 rounded-xs bg-rose-100 dark:bg-rose-950 border border-rose-400 dark:border-rose-600" />
                 Booked
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-3.5 h-3.5 rounded-xs bg-[var(--brand-teal-soft)] border border-[var(--brand-teal)]/70" />
-                Open Play
-              </span>
+              {openPlaySettings.openPlayEnabled === 1 && (
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-3.5 h-3.5 rounded-xs bg-[var(--brand-teal-soft)] border border-[var(--brand-teal)]/70" />
+                  Open Play
+                </span>
+              )}
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-3.5 h-3.5 rounded-xs bg-amber-100 dark:bg-amber-950 border border-amber-400 dark:border-amber-600" />
                 Closed
@@ -808,6 +809,19 @@ export default function CalendarSlotPicker({
               </span>
             </div>
           </div>
+
+          {slotNotice && (
+            <div className="px-3.5 py-2.5 rounded-xl bg-[var(--brand-teal-soft)] border border-[var(--brand-teal)]/35 text-[var(--ink-primary)] text-xs font-medium flex items-center justify-between gap-2">
+              <span>{slotNotice}</span>
+              <button
+                type="button"
+                onClick={() => setSlotNotice('')}
+                className="text-[var(--brand-teal)] font-bold hover:underline cursor-pointer flex-shrink-0"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
 
           {fetchError && (
             <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 text-rose-700 dark:text-rose-200 text-xs sm:text-sm flex items-center justify-between gap-3">

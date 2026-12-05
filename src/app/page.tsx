@@ -68,9 +68,9 @@ export default function HomePage() {
   const [experienceDescription, setExperienceDescription] = useState<string>(DEFAULT_EXPERIENCE_DESCRIPTION);
   const [experienceImages, setExperienceImages] = useState<string[]>([]);
 
-  const fetchCourts = useCallback(async () => {
+  const fetchCourts = useCallback(async (silent = false) => {
     try {
-      setLoadingCourts(true);
+      if (!silent) setLoadingCourts(true);
       setLoadError('');
       const [courtsRes, settingsRes] = await Promise.all([
         fetch('/api/courts', { cache: 'no-store' }),
@@ -125,7 +125,7 @@ export default function HomePage() {
     } catch {
       setLoadError('Could not connect to the booking service. Please refresh.');
     } finally {
-      setLoadingCourts(false);
+      if (!silent) setLoadingCourts(false);
     }
   }, []);
 
@@ -232,7 +232,9 @@ export default function HomePage() {
                 transition={{ duration: 0.34, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
                 className="text-base sm:text-lg text-[var(--ink-secondary)] max-w-lg leading-relaxed font-medium"
               >
-                Reserve cushioned pickleball courts or Morning Open Play passes in seconds. Pay with GCash or cash at the desk.
+                {openPlaySettings.openPlayEnabled === 1
+                  ? 'Reserve cushioned pickleball courts or Morning Open Play passes in seconds. Pay with GCash or cash at the desk.'
+                  : 'Reserve cushioned pickleball courts in seconds. Instant live availability with GCash or cash on-site.'}
               </motion.p>
 
               {/* Primary CTA + Contextual Open Play Action */}
@@ -409,7 +411,7 @@ export default function HomePage() {
             <p className="text-sm font-semibold text-rose-700 dark:text-rose-300">{loadError}</p>
             <button
               type="button"
-              onClick={fetchCourts}
+              onClick={() => fetchCourts(false)}
               className="h-11 px-5 rounded-xl bg-[var(--brand-gold)] text-[#0d253f] font-bold text-sm cursor-pointer"
             >
               Try Again
@@ -545,6 +547,9 @@ export default function HomePage() {
                   Pay online via GCash with receipt upload, or settle in cash at the front desk. Present your{' '}
                   <strong className="text-[var(--ink-primary)]">DS-XXXX</strong> reservation code 10 minutes before play.
                 </p>
+                <p className="text-xs text-[var(--ink-muted)] leading-relaxed pt-1">
+                  <strong className="text-[var(--ink-primary)]">Cancellation &amp; No-Show Policy:</strong> Free reschedule or cancellation up to 4 hours before your slot. Late cancellations and no-shows forfeit the reservation; contact the desk for weather rebooking.
+                </p>
               </div>
 
               <div className="pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2 text-xs">
@@ -666,11 +671,10 @@ export default function HomePage() {
         isOpen={isBookingOpen}
         onClose={() => {
           setIsBookingOpen(false);
-          fetchCourts();
         }}
         bookingDetails={currentBookingDetails}
         onBookingSuccess={() => {
-          fetchCourts();
+          fetchCourts(true);
         }}
       />
 

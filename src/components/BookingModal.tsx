@@ -664,6 +664,10 @@ export default function BookingModal({
                         </motion.div>
                       )}
                     </AnimatePresence>
+
+                    <p className="text-[11px] text-[var(--ink-muted)] leading-relaxed pt-1">
+                      <strong className="text-[var(--ink-secondary)]">Policy:</strong> Free reschedule or cancellation up to 4 hours before play. No-shows or late cancellations forfeit the slot.
+                    </p>
                   </div>
                 </div>
 
